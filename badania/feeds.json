@@ -1,0 +1,1541 @@
+[
+ {
+  "id": "utest-projects",
+  "name": "uTest - public projects board",
+  "category": "testing",
+  "lang": "en",
+  "type": "json",
+  "priority": 1,
+  "url": "https://www.utest.com/api/v1/projects",
+  "homepage": "https://www.utest.com/projects",
+  "verifiedHow": "Opened live 2026-12-20: root JSON array, 10 projects, newest published_at 2026-12-18T12:58Z. Not every project shown on the HTML board is in these 10 (the board sorts by 'suggested'). No paging parameter was tested.",
+  "fields": {
+   "id": "id (integer, increasing)",
+   "title": "title",
+   "url": "https://www.utest.com/projects/{slug}",
+   "description": "content (HTML, entities decoded once by JSON)",
+   "date": "published_at (ISO 8601, UTC, with ms); start_date is YYYY-MM-DD",
+   "pay": "no field - regex on content, e.g. /\\$\\s?\\d+/",
+   "location": "countries (string array of English names, e.g. 'Poland')"
+  },
+  "sampleItems": [
+   {
+    "id": 11267,
+    "slug": "carteras-spain",
+    "title": "¡Gana dinero probando una nueva función de Cartera ... [España]",
+    "state": "published",
+    "published_at": "2026-12-18T12:58:16.640Z",
+    "start_date": "2027-01-07",
+    "featured": false,
+    "countries": [
+     "Spain"
+    ]
+   },
+   {
+    "id": 11266,
+    "slug": "Payment-Testing-US",
+    "title": "Calling US Testers: LEAD Bank Online Payment Testing",
+    "state": "archived",
+    "published_at": "2026-12-18T07:34:43.857Z",
+    "countries": [
+     "United States"
+    ]
+   },
+   {
+    "id": 11264,
+    "slug": "NFC-RFID-Chip-Enabled-Passport-MC",
+    "title": "Mobile App Study: NFC Android Users ... [Multiple Countries]",
+    "state": "published",
+    "published_at": "2026-12-17T10:34:43.401Z",
+    "countries": [
+     "Bahamas",
+     "Belize",
+     "Colombia"
+    ]
+   }
+  ],
+  "suggestedIntervalMin": 10,
+  "noiseFilter": "Keep only state=='published'. Keep if countries contains 'Poland', or is missing/empty, or the title contains [Worldwide]/[WW]/Global. How a worldwide project looks in 'countries' was not seen - log it. Ignore survey_link (contains $name$/$email$/$id$ placeholders that only work after login); open the project page instead.",
+  "terms": "robots.txt explicitly allows /projects and /api/v1/* for all agents.",
+  "eligibilityPoland": "Yes, per project. On the HTML board today there was a worldwide 'Global Native Language Writing & Evaluation Project' that asks for Polish, among others.",
+  "itemsPath": "",
+  "verified": true,
+  "enabledByDefault": true,
+  "renderJs": false
+ },
+ {
+  "id": "workable-side-lqa",
+  "name": "Side - LQA / game testing (freelance remote)",
+  "category": "testing",
+  "lang": "multi",
+  "type": "json",
+  "priority": 1,
+  "itemsPath": "jobs",
+  "url": "https://apply.workable.com/api/v1/widget/accounts/sideinc",
+  "homepage": "https://apply.workable.com/sideinc/",
+  "verifiedHow": "Read through WebFetch (copy of 2026-12-19 16:48 UTC, 246 KB): 33+ tester jobs, newest tester job 2026-12-16; includes 'LQA Game Tester (Polish) - Freelance Remote'.",
+  "fields": {
+   "id": "shortcode",
+   "title": "title",
+   "url": "url (https://apply.workable.com/j/{shortcode})",
+   "description": "none in this endpoint - use department + function + employment_type + locations",
+   "date": "published_on (YYYY-MM-DD, no time; created_at has the same format)",
+   "pay": "no field",
+   "location": "country, city, telecommuting (boolean = remote), locations[].country / locations[].countryCode"
+  },
+  "sampleItems": [
+   {
+    "title": "LQA Game Tester (Polish) - Freelance Remote",
+    "shortcode": "C7AA56778A",
+    "url": "https://apply.workable.com/j/C7AA56778A",
+    "published_on": "2026-07-15",
+    "country": "Portugal",
+    "telecommuting": true,
+    "employment_type": "Other"
+   },
+   {
+    "title": "LQA Game Tester (Thai) - Freelance Remote",
+    "shortcode": "2713D6FBB3",
+    "url": "https://apply.workable.com/j/2713D6FBB3",
+    "published_on": "2026-11-27",
+    "country": "Portugal",
+    "telecommuting": true,
+    "employment_type": "Other"
+   },
+   {
+    "title": "LQA Game Tester (German) - Full Time Onsite",
+    "shortcode": "7E295DCCEB",
+    "url": "https://apply.workable.com/j/7E295DCCEB",
+    "published_on": "2026-12-16",
+    "country": "Portugal",
+    "telecommuting": false,
+    "employment_type": "Other"
+   }
+  ],
+  "suggestedIntervalMin": 60,
+  "noiseFilter": "Include title /tester|LQA|QA|play ?test/i AND (Polish|English|Freelance Remote). Exclude 'Full Time Onsite' and telecommuting==false. The same title is repeated once per country: dedupe by shortcode. employment_type can be null.",
+  "terms": "Public Workable widget endpoint, no key. robots.txt of apply.workable.com disallows nothing (Content-Signal: search=yes, ai-input=yes, ai-train=no).",
+  "eligibilityPoland": "Good: a Polish freelance-remote LQA pool exists; the country shown is Portugal although the role is remote.",
+  "verified": true,
+  "enabledByDefault": true,
+  "renderJs": false
+ },
+ {
+  "id": "workable-keywords",
+  "name": "Keywords Studios - game testers",
+  "category": "testing",
+  "lang": "multi",
+  "type": "json",
+  "priority": 2,
+  "itemsPath": "jobs",
+  "url": "https://apply.workable.com/api/v1/widget/accounts/keywords-intl1",
+  "homepage": "https://apply.workable.com/keywords-intl1/",
+  "verifiedHow": "Read through WebFetch (copy of 2026-12-18, 271 KB): top-level keys name, description, jobs; newest tester jobs 2026-12-09.",
+  "fields": {
+   "id": "shortcode",
+   "title": "title",
+   "url": "url (https://apply.workable.com/j/{shortcode})",
+   "description": "none in this endpoint - use department + function + employment_type + locations",
+   "date": "published_on (YYYY-MM-DD, no time; created_at has the same format)",
+   "pay": "no field",
+   "location": "country, city, telecommuting (boolean = remote), locations[].country / locations[].countryCode"
+  },
+  "sampleItems": [
+   {
+    "title": "2D Concept Artist - Volta",
+    "shortcode": "4E4175F078",
+    "url": "https://apply.workable.com/j/4E4175F078",
+    "published_on": "2026-06-11",
+    "country": "Canada",
+    "telecommuting": false,
+    "employment_type": "Full-time"
+   },
+   {
+    "title": "Community Game Tester (Paid, On-Call)",
+    "published_on": "2026-11-09",
+    "country": "Japan",
+    "telecommuting": true
+   },
+   {
+    "title": "Greek Speaking Game Tester - LQA",
+    "published_on": "2026-08-11",
+    "country": "Poland",
+    "city": "Katowice",
+    "telecommuting": false
+   }
+  ],
+  "suggestedIntervalMin": 60,
+  "noiseFilter": "Include title /game tester|community game tester|LQA|playtest/i AND (telecommuting==true OR country=='Poland'). Most Katowice jobs are on-site: label them as on-site. Dedupe by shortcode.",
+  "terms": "Public Workable widget endpoint, no key. robots.txt of apply.workable.com disallows nothing (Content-Signal: search=yes, ai-input=yes, ai-train=no).",
+  "eligibilityPoland": "Katowice studio hires testers on-site; paid on-call 'Community Game Tester' was only open in Japan and South Korea - watch for Poland.",
+  "verified": true,
+  "enabledByDefault": true,
+  "renderJs": false
+ },
+ {
+  "id": "lever-lionbridge-poland",
+  "name": "Lionbridge (Aurora AI Studio) - Poland",
+  "category": "surveys",
+  "lang": "multi",
+  "type": "json",
+  "priority": 1,
+  "url": "https://api.eu.lever.co/v0/postings/lionbridge?mode=json&location=Poland",
+  "homepage": "https://jobs.eu.lever.co/lionbridge?location=Poland",
+  "verifiedHow": "Opened live 2026-12-20 with &limit=3: root array, 3 postings, among them 'Paid Online User Research Survey Polish Native Speakers', USD 27 one-time, created 2026-12-03. Without the location filter: 20+ postings.",
+  "fields": {
+   "id": "id",
+   "title": "text",
+   "url": "hostedUrl",
+   "description": "descriptionPlain",
+   "date": "createdAt (epoch MILLISECONDS)",
+   "pay": "salaryRange.min / salaryRange.max / salaryRange.currency / salaryRange.interval (object is absent on some postings; interval seen: one-time, per-hour-wage)",
+   "location": "categories.allLocations (string array; categories.location is only the first one)"
+  },
+  "sampleItems": [
+   {
+    "id": "4a72ab23-f3b6-4f07-b94a-212abe7505ab",
+    "text": "Paid Online User Research Survey Polish Native Speakers",
+    "createdAt": 1796306370106,
+    "country": "PL",
+    "workplaceType": "remote",
+    "categories": {
+     "commitment": "Freelance / Independent Contractor",
+     "location": "Poland",
+     "team": "AI Data Training",
+     "allLocations": [
+      "Poland"
+     ]
+    },
+    "salaryRange": {
+     "currency": "USD",
+     "interval": "one-time",
+     "min": 27,
+     "max": 27
+    },
+    "hostedUrl": "https://jobs.eu.lever.co/lionbridge/4a72ab23-f3b6-4f07-b94a-212abe7505ab"
+   },
+   {
+    "id": "7c67518a-2456-43d9-a2d7-04b3016b6482",
+    "text": "Remote Audio Tasks – German Language",
+    "createdAt": 1790866743637,
+    "country": "DE",
+    "categories": {
+     "location": "Germany",
+     "allLocations": [
+      "Germany",
+      "OPEN TO ALL LOCATIONS",
+      "Poland"
+     ]
+    },
+    "salaryRange": {
+     "min": 17,
+     "max": 17,
+     "currency": "USD",
+     "interval": "per-hour-wage"
+    }
+   }
+  ],
+  "suggestedIntervalMin": 20,
+  "noiseFilter": "NOTE THE EU HOST: api.eu.lever.co, not api.lever.co. The filter matches allLocations, so jobs for other languages come through: down-rank titles that name another language (German, Russian, ...) and boost Polish/English. Note categories has no 'department' here.",
+  "terms": "Public Lever postings endpoint, no key. robots.txt/terms of api.lever.co not checked.",
+  "eligibilityPoland": "Excellent - filtered to Poland.",
+  "itemsPath": "",
+  "verified": true,
+  "enabledByDefault": true,
+  "renderJs": false
+ },
+ {
+  "id": "userinterviews-studies",
+  "name": "User Interviews - paid studies",
+  "category": "surveys",
+  "lang": "en",
+  "type": "html",
+  "priority": 2,
+  "renderJs": true,
+  "url": "https://www.userinterviews.com/studies?sort=-id",
+  "homepage": "https://www.userinterviews.com/studies",
+  "verifiedHow": "Opened live 2026-12-20 in a browser without login: 20+ studies, sorted newest first, study dates from 21 Dec 2026. /studies redirects to ?sort=-id.",
+  "fields": {
+   "id": "regex on href: /projects/([^/]+)/apply",
+   "title": "h2 text",
+   "url": "https://www.userinterviews.com{href}",
+   "description": "first p of the card",
+   "date": "no posting date; only study dates ('22 Dec 2026 - 09 Jan 2027') - use first-seen time",
+   "pay": "aside text, e.g. '$100' + '30 MINUTES'",
+   "location": "not shown on the card"
+  },
+  "html": {
+   "itemSelector": "*:has(> a[href^='/projects/'][href$='/apply'] > h2)",
+   "titleSelector": "a > h2",
+   "urlSelector": "a[href^='/projects/'][href$='/apply']",
+   "payselector": "aside, [role='complementary']"
+  },
+  "sampleItems": [
+   {
+    "href": "/projects/1qY5s9LYlA/apply",
+    "title": "Paid 30-min call: how manufacturers handle product compliance requests",
+    "pay": "$100",
+    "time": "30 MINUTES",
+    "format": [
+     "1-on-1 Interview",
+     "Online"
+    ]
+   },
+   {
+    "href": "/projects/Yr7Cu6PwbQ/apply",
+    "title": "40 minute - Android Playtest Opportunity [Ref: 6373]",
+    "pay": "$15",
+    "time": "40 MINUTES",
+    "format": [
+     "Unmoderated Task",
+     "Online"
+    ]
+   }
+  ],
+  "suggestedIntervalMin": 20,
+  "noiseFilter": "Keep 'Online'. Boost playtest, game, app, website, survey, AI. Exclude titles naming other countries/states/licences (TX, US, UK insurer names, Deutschland, nurses, physicians).",
+  "terms": "robots.txt allows everything except /*.json and /root.",
+  "eligibilityPoland": "UNCERTAIN: cards do not show the country and many studies are US/UK/DE. Whether Poland is accepted as a participant country was not checked; show a 'check eligibility' badge.",
+  "notes": "Whether the cards are in the plain HTML (no JavaScript) was NOT tested. Try a plain fetch first, otherwise load in a hidden BrowserWindow.",
+  "itemsPath": "",
+  "verified": true,
+  "enabledByDefault": true
+ },
+ {
+  "id": "ashby-terac",
+  "name": "Terac - paid studies & interviews",
+  "category": "surveys",
+  "lang": "en",
+  "type": "json",
+  "priority": 3,
+  "itemsPath": "jobs",
+  "url": "https://api.ashbyhq.com/posting-api/job-board/terac",
+  "homepage": "https://jobs.ashbyhq.com/terac",
+  "verifiedHow": "API JSON read through WebFetch (copy of 2026-12-13, 396 KB). Board page opened live 2026-12-20: 57 positions, 52 of them paid-participant contracts.",
+  "fields": {
+   "id": "id",
+   "title": "title",
+   "url": "jobUrl",
+   "description": "descriptionPlain (also descriptionHtml)",
+   "date": "publishedAt (ISO 8601 with +00:00 or Z, ms)",
+   "pay": "no pay field seen in the default response - regex on descriptionPlain",
+   "location": "location (string), secondaryLocations (array, only seen empty), isRemote (boolean)"
+  },
+  "sampleItems": [
+   {
+    "id": "a9288ba7-c38e-461f-874b-5fe346a29716",
+    "title": "Professionals: 45-Minute Interview on Daily Workflows",
+    "publishedAt": "2026-08-05T01:38:08.644+00:00",
+    "employmentType": "Contract",
+    "location": "United States",
+    "isRemote": true,
+    "jobUrl": "https://jobs.ashbyhq.com/terac/a9288ba7-c38e-461f-874b-5fe346a29716"
+   },
+   {
+    "id": "9aa15a3c-8bbc-4493-bf81-d7b32a0a0f8d",
+    "title": "Business Smartphone Users: First-Person Video Collection Study",
+    "publishedAt": "2026-08-06T00:18:52.422+00:00",
+    "employmentType": "Contract",
+    "location": "Brazil",
+    "isRemote": true
+   }
+  ],
+  "suggestedIntervalMin": 60,
+  "noiseFilter": "Drop title=='TEMPLATE', employmentType=='FullTime', isListed==false. 49 of 57 are United States: notify only when location is not United States/Canada/Brazil/United Kingdom, or the title names Poland/Europe/worldwide/global.",
+  "terms": "Public Ashby posting API, no key. robots.txt/terms of api.ashbyhq.com not checked.",
+  "eligibilityPoland": "Weak today: no Poland location on the board.",
+  "verified": true,
+  "enabledByDefault": true,
+  "renderJs": false
+ },
+ {
+  "id": "aitrainer-work-gigs",
+  "name": "aitrainer.work - one-time gigs & paid surveys",
+  "category": "surveys",
+  "lang": "en",
+  "type": "html",
+  "priority": 2,
+  "url": "https://aitrainer.work/jobs/gigs",
+  "homepage": "https://aitrainer.work/jobs/gigs",
+  "verifiedHow": "Opened live 2026-12-20: 32 gigs from Terac (23), Mercor (8), TaxGrid (1); most marked 'Today'.",
+  "fields": {
+   "id": "href without the query string for terac.com and /jobs/ links; for work.mercor.com use the listingId query parameter",
+   "title": "h3 text",
+   "url": "href of the first link (absolute to terac.com / work.mercor.com, or relative /jobs/...)",
+   "description": "none on the card",
+   "date": "relative text only: 'Today', '2d ago' - use first-seen time",
+   "pay": "first p after h3, e.g. '$300' + 'one-time' (strip the '?' of the help button)",
+   "location": "only inside the title (US ..., UK ...)"
+  },
+  "html": {
+   "itemSelector": "article:has(h3):has(a[href])",
+   "titleSelector": "h3",
+   "urlSelector": "a[href]",
+   "payselector": "p"
+  },
+  "sampleItems": [
+   {
+    "href": "https://terac.com/opportunities/rkVasv7WkFE2Ps2-?ref=52d8ac7e",
+    "title": "Game Developers: 30-Minute Interview on Platform Selection",
+    "pay": "$300 one-time",
+    "platform": "Terac",
+    "age": "Today"
+   },
+   {
+    "href": "https://work.mercor.com/explore?listingId=list_AAABn4k9txLtmcAiIZhI7byY&referralCode=...",
+    "title": "Dishwasher - ONET Occupation Study",
+    "pay": "$50 one-time",
+    "platform": "Mercor",
+    "age": "Today"
+   }
+  ],
+  "suggestedIntervalMin": 60,
+  "noiseFilter": "Exclude titles starting with or containing 'US ', 'UK ', 'US-Based', 'US & Canadian', and 'Refer'/'Introduce' cards (referral promos, not articles). Boost game, survey, research, test.",
+  "terms": "robots.txt allows /jobs/*; it disallows /api/, /go/ and URLs with ?search=, ?country=, ?geo=. Outgoing links carry the site's own referral codes.",
+  "eligibilityPoland": "Mixed: most gigs name the US in the title.",
+  "notes": "Static HTML was confirmed (no JavaScript) for the sister page /jobs/polish, not for this one.",
+  "itemsPath": "",
+  "verified": true,
+  "enabledByDefault": true,
+  "renderJs": false
+ },
+ {
+  "id": "aitrainer-work-polish",
+  "name": "aitrainer.work - Polish AI training jobs (26+ platforms)",
+  "category": "ai",
+  "lang": "pl",
+  "type": "html",
+  "priority": 1,
+  "url": "https://aitrainer.work/jobs/polish",
+  "homepage": "https://aitrainer.work/jobs/polish",
+  "verifiedHow": "Opened live 2026-12-20: 18 Polish-language jobs from micro1, AfterQuery, SME Careers, Improv Arena, Mercor, RWS, Meridial, Turing. WebFetch (no JavaScript) also saw the cards, so a plain fetch is enough.",
+  "fields": {
+   "id": "href path, e.g. /jobs/mercor/polish-linguistic-expert",
+   "title": "h3 text",
+   "url": "https://aitrainer.work{href}",
+   "description": "none on the card",
+   "date": "relative text only: '12d ago' / 'Today' - use first-seen time",
+   "pay": "first p after h3, e.g. '$80-170' + '/hr' (strip '?'; 'our estimate' and 'platform range' mean it is not a posted rate)",
+   "location": "none (remote)"
+  },
+  "html": {
+   "itemSelector": "article:has(h3):has(a[href^='/jobs/'])",
+   "titleSelector": "h3",
+   "urlSelector": "a[href^='/jobs/']",
+   "payselector": "p"
+  },
+  "sampleItems": [
+   {
+    "href": "/jobs/micro1/military-intelligence-expert-polish-speaking",
+    "title": "Military Intelligence Expert - Polish Speaking",
+    "pay": "$80-170 /hr",
+    "platform": "micro1",
+    "age": "12d ago"
+   },
+   {
+    "href": "/jobs/afterquery/bilingual-audio-contributor-polishenglish-30",
+    "title": "Bilingual Audio Contributor (Polish/English)",
+    "pay": "$50 per task",
+    "platform": "AfterQuery",
+    "age": "106d ago"
+   },
+   {
+    "href": "/jobs/mercor/bilingual-polish-generalist-expert-ai-safety",
+    "title": "Bilingual Polish Generalist Expert — AI Safety",
+    "pay": "$40-44 /hr",
+    "platform": "Mercor",
+    "age": "106d ago"
+   }
+  ],
+  "suggestedIntervalMin": 60,
+  "noiseFilter": "Already filtered to Polish. The FIRST link in each card is the job; later links are tags (/jobs/polish, /jobs/data-annotation). Order is 'Featured', not newest. Hide PhD/military titles if wanted.",
+  "terms": "robots.txt allows /jobs/*; disallows /api/, /go/, ?search=, ?country=, ?geo=.",
+  "eligibilityPoland": "Excellent - Polish speakers.",
+  "itemsPath": "",
+  "verified": true,
+  "enabledByDefault": true,
+  "renderJs": false
+ },
+ {
+  "id": "lever-welo-poland",
+  "name": "Welo Data (Welo Global) - Poland",
+  "category": "ai",
+  "lang": "multi",
+  "type": "json",
+  "priority": 1,
+  "url": "https://api.lever.co/v0/postings/weloglobal?mode=json&location=Poland",
+  "homepage": "https://jobs.lever.co/weloglobal?location=Poland",
+  "verifiedHow": "Opened live 2026-12-20 (with skip=2&limit=2): root array, Polish translation quality rater at $17.01/h and an AI data rater. Full filtered list: 7+ postings, 171 KB, including 'Artemis AI Data Rater - Polish'. skip and limit work.",
+  "fields": {
+   "id": "id",
+   "title": "text",
+   "url": "hostedUrl",
+   "description": "descriptionPlain",
+   "date": "createdAt (epoch MILLISECONDS)",
+   "pay": "salaryRange.min / salaryRange.max / salaryRange.currency / salaryRange.interval (object is absent on some postings; interval seen: one-time, per-hour-wage)",
+   "location": "categories.allLocations (string array; categories.location is only the first one)"
+  },
+  "sampleItems": [
+   {
+    "id": "ee0fc0f7-30fe-464f-875e-5b6119eabb64",
+    "text": "Alpheratz Project - Polish (Poland) Translation Quality Rater",
+    "createdAt": 1769067349010,
+    "country": "PL",
+    "workplaceType": "remote",
+    "categories": {
+     "commitment": "Freelance",
+     "department": "Welo Data - AI Services",
+     "location": "Poland",
+     "team": "AI Service General Application",
+     "allLocations": [
+      "Poland"
+     ]
+    },
+    "salaryRange": {
+     "max": 17.01,
+     "currency": "USD",
+     "interval": "per-hour-wage",
+     "min": 17.01
+    },
+    "hostedUrl": "https://jobs.lever.co/weloglobal/ee0fc0f7-30fe-464f-875e-5b6119eabb64"
+   },
+   {
+    "id": "a8d8ee01-c5ca-4c95-b5b6-cba8a09bf718",
+    "text": "Artemis AI Data Rater - Swedish",
+    "createdAt": 1793945316084,
+    "country": "BG",
+    "categories": {
+     "commitment": "Remote",
+     "location": "Bulgaria",
+     "team": "Data Annotation",
+     "allLocations": [
+      "Bulgaria",
+      "Poland",
+      "Estonia"
+     ]
+    }
+   }
+  ],
+  "suggestedIntervalMin": 20,
+  "noiseFilter": "Boost Polish/English; down-rank titles naming another language. 'AI Trainers Network - ...' items are a talent pool, not an open job. The old 'welocalize' token fails - use weloglobal.",
+  "terms": "Public Lever postings endpoint, no key. robots.txt/terms of api.lever.co not checked.",
+  "eligibilityPoland": "Excellent - filtered to Poland.",
+  "itemsPath": "",
+  "verified": true,
+  "enabledByDefault": true,
+  "renderJs": false
+ },
+ {
+  "id": "lever-rws-trainai",
+  "name": "RWS TrainAI",
+  "category": "ai",
+  "lang": "multi",
+  "type": "json",
+  "priority": 1,
+  "url": "https://api.lever.co/v0/postings/rws?mode=json",
+  "homepage": "https://jobs.lever.co/rws",
+  "verifiedHow": "Read 2026-12-20 with &limit=30: 335 KB, 9+ TrainAI contributor postings visible. The same host answered in the browser today; team=TrainAI&location=Poland returned [] (no Polish city open right now). The exact URL without limit was not opened.",
+  "fields": {
+   "id": "id",
+   "title": "text",
+   "url": "hostedUrl",
+   "description": "descriptionPlain",
+   "date": "createdAt (epoch MILLISECONDS)",
+   "pay": "salaryRange.min / salaryRange.max / salaryRange.currency / salaryRange.interval (object is absent on some postings; interval seen: one-time, per-hour-wage)",
+   "location": "categories.allLocations (string array; categories.location is only the first one)"
+  },
+  "sampleItems": [
+   {
+    "id": "af968999-dd6a-4133-975d-2921ddc90535",
+    "text": "AI Conversation Recording Contributor - Assamese",
+    "createdAt": 1792609544959,
+    "country": "IN",
+    "workplaceType": "remote",
+    "categories": {
+     "commitment": "Temporary/Contract",
+     "department": "RWS",
+     "location": "Guwahati",
+     "team": "TrainAI"
+    },
+    "hostedUrl": "https://jobs.lever.co/rws/af968999-dd6a-4133-975d-2921ddc90535"
+   },
+   {
+    "id": "f4e3ba40-dc02-4f86-a88a-9cc7e7891ede",
+    "text": "*Future Opportunities: Join our global TrainAI talent pool",
+    "createdAt": 1741982801320,
+    "country": "US",
+    "categories": {
+     "commitment": "Temporary/Contract",
+     "location": "Florida",
+     "team": "TrainAI"
+    }
+   }
+  ],
+  "suggestedIntervalMin": 45,
+  "noiseFilter": "Keep categories.team=='TrainAI' AND (country=='PL' OR text contains Polish/Poland/English/Global/Worldwide). Locations are CITY names (Warsaw, Sarajevo, Valletta), so a filter on 'Poland' finds nothing. If the response is too big, page with limit and skip.",
+  "terms": "Public Lever postings endpoint, no key. robots.txt/terms of api.lever.co not checked.",
+  "eligibilityPoland": "Good when a Polish project opens: 'Search Engine Evaluator - Polish', 'Legal Annotators - Polish' and 'Generative Audio Evaluation - Polish' are listed on aitrainer.work.",
+  "itemsPath": "",
+  "verified": true,
+  "enabledByDefault": true,
+  "renderJs": false
+ },
+ {
+  "id": "ashby-lilt",
+  "name": "LILT - AI training contributors & linguists",
+  "category": "ai",
+  "lang": "multi",
+  "type": "json",
+  "priority": 1,
+  "itemsPath": "jobs",
+  "url": "https://api.ashbyhq.com/posting-api/job-board/lilt-production",
+  "homepage": "https://jobs.ashbyhq.com/lilt-production",
+  "verifiedHow": "API JSON read through WebFetch (copy of 2026-12-18, 3.6 MB). Board page opened live 2026-12-20: 462 positions, 458 contract, 6 in 'Poland (Remote)'.",
+  "fields": {
+   "id": "id",
+   "title": "title",
+   "url": "jobUrl",
+   "description": "descriptionPlain (also descriptionHtml)",
+   "date": "publishedAt (ISO 8601 with +00:00 or Z, ms)",
+   "pay": "no pay field seen in the default response - regex on descriptionPlain",
+   "location": "location (string), secondaryLocations (array, only seen empty), isRemote (boolean)"
+  },
+  "sampleItems": [
+   {
+    "id": "5fbe6dd7-feef-49f1-aff1-4e88e10eee7f",
+    "title": "AI Training Contributor - Turkmen - Remote",
+    "department": "LiltLancer Community",
+    "team": "AI Data Services",
+    "publishedAt": "2026-05-31T06:28:11.751Z",
+    "employmentType": "Contract",
+    "location": "Turkey (Remote)",
+    "isRemote": true,
+    "jobUrl": "https://jobs.ashbyhq.com/lilt-production/5fbe6dd7-feef-49f1-aff1-4e88e10eee7f"
+   },
+   {
+    "id": "674af623-b09f-407c-9522-e033f7a1c589",
+    "title": "AI Training Contributor - Polish - Remote (found by search, not seen in the API copy)",
+    "jobUrl": "https://jobs.ashbyhq.com/lilt-production/674af623-b09f-407c-9522-e033f7a1c589"
+   }
+  ],
+  "suggestedIntervalMin": 120,
+  "noiseFilter": "3.6 MB per poll: poll rarely. Keep title /Polish/ OR location 'Poland (Remote)' / 'Global | Remote' / 'Remote'. Location strings vary in case: 'Latvia (remote)'. Drop employmentType=='FullTime'.",
+  "terms": "Public Ashby posting API, no key. robots.txt/terms of api.ashbyhq.com not checked.",
+  "eligibilityPoland": "Good - 6 Poland positions today.",
+  "verified": true,
+  "enabledByDefault": true,
+  "renderJs": false
+ },
+ {
+  "id": "ashby-10xteam",
+  "name": "10x Team - freelance AI trainer (8-20 h/week)",
+  "category": "ai",
+  "lang": "en",
+  "type": "json",
+  "priority": 2,
+  "itemsPath": "jobs",
+  "url": "https://api.ashbyhq.com/posting-api/job-board/10xteam",
+  "homepage": "https://jobs.ashbyhq.com/10xteam",
+  "verifiedHow": "API JSON read through WebFetch (copy of 2026-12-20 09:49 UTC, 1.7 MB): 9+ jobs visible, one with location Poland. Visible jobs were published May-June 2026.",
+  "fields": {
+   "id": "id",
+   "title": "title",
+   "url": "jobUrl",
+   "description": "descriptionPlain (also descriptionHtml)",
+   "date": "publishedAt (ISO 8601 with +00:00 or Z, ms)",
+   "pay": "no pay field seen in the default response - regex on descriptionPlain",
+   "location": "location (string), secondaryLocations (array, only seen empty), isRemote (boolean)"
+  },
+  "sampleItems": [
+   {
+    "id": "dc0cf41e-ad58-4ee7-875b-9ebb05294f9b",
+    "title": "Surgeon - AI Trainer - Freelance - 8-20 hrs/week - Remote",
+    "publishedAt": "2026-05-28T08:44:17.197+00:00",
+    "employmentType": "Contract",
+    "location": "Poland",
+    "isRemote": true,
+    "jobUrl": "https://jobs.ashbyhq.com/10xteam/dc0cf41e-ad58-4ee7-875b-9ebb05294f9b"
+   },
+   {
+    "id": "e0dc99c9-c97f-4d22-85ec-f7eabc9d2e5c",
+    "title": "Dutch, German or French Bilingual Specialist – AI Trainer - Freelance ...",
+    "publishedAt": "2026-05-28T08:38:07.241+00:00",
+    "employmentType": "Contract",
+    "location": "The Netherlands",
+    "isRemote": true
+   }
+  ],
+  "suggestedIntervalMin": 120,
+  "noiseFilter": "Do not filter on employmentType: some freelance posts say FullTime; use /freelance|AI trainer/i in the title. Boost location Poland and bilingual/editor/writer/data roles; down-rank surgeon, CISO, CTO.",
+  "terms": "Public Ashby posting API, no key. robots.txt/terms of api.ashbyhq.com not checked.",
+  "eligibilityPoland": "Yes, but most roles want professional experience.",
+  "verified": true,
+  "enabledByDefault": true,
+  "renderJs": false
+ },
+ {
+  "id": "greenhouse-meridial",
+  "name": "Meridial (Invisible Technologies) - freelance AI trainer",
+  "category": "ai",
+  "lang": "multi",
+  "type": "json",
+  "priority": 1,
+  "itemsPath": "jobs",
+  "url": "https://boards-api.greenhouse.io/v1/boards/agency/jobs",
+  "homepage": "https://job-boards.eu.greenhouse.io/agency",
+  "verifiedHow": "List read through WebFetch (copy of 2026-11-09, 844 KB, 98+ jobs). Live 2026-12-20: GET .../boards/agency/jobs/4927765101 returned the open job 'Language Alignment & Resource Partner (Polish)', so the board token works today.",
+  "fields": {
+   "id": "id",
+   "title": "title",
+   "url": "absolute_url",
+   "description": "not in the list; GET /v1/boards/agency/jobs/{id} returns 'content' (HTML that is entity-escaped: unescape first, then strip tags)",
+   "date": "first_published (ISO 8601 with -04:00/-05:00 offset)",
+   "pay": "no field; in content text, e.g. '$6-to- $65 per hour'",
+   "location": "location.name"
+  },
+  "sampleItems": [
+   {
+    "id": 4927765101,
+    "title": "Language Alignment & Resource Partner (Polish) - Freelance AI Trainer Project",
+    "absolute_url": "https://job-boards.eu.greenhouse.io/agency/jobs/4927765101",
+    "location": {
+     "name": "World Wide - Remote"
+    },
+    "first_published": "2026-07-14T13:30:55-04:00",
+    "updated_at": "2026-11-09T13:14:41-05:00",
+    "company_name": "Meridial"
+   },
+   {
+    "id": 4857878101,
+    "title": "3D Modeling & Python Specialist - Freelance AI Trainer Project",
+    "location": {
+     "name": "World Wide - Remote"
+    },
+    "first_published": "2026-05-04T18:44:58-04:00"
+   }
+  ],
+  "suggestedIntervalMin": 60,
+  "noiseFilter": "Never use updated_at as 'new': the whole board is touched at once. Keep location.name containing 'World Wide'/'Worldwide'/'Poland'. Boost Polish, English, writing, editing, language, generalist, audio; down-rank AWS/medical/legal.",
+  "terms": "Public Greenhouse job board API, no key. robots.txt not checked. Data sits on the EU site but the US API host serves it.",
+  "eligibilityPoland": "Good - worldwide roles and Polish-language roles.",
+  "verified": true,
+  "enabledByDefault": true,
+  "renderJs": false
+ },
+ {
+  "id": "workable-mindrift",
+  "name": "Mindrift / Toloka",
+  "category": "ai",
+  "lang": "multi",
+  "type": "json",
+  "priority": 2,
+  "itemsPath": "jobs",
+  "url": "https://apply.workable.com/api/v1/widget/accounts/toloka-ai",
+  "homepage": "https://apply.workable.com/toloka-ai/",
+  "verifiedHow": "Read through WebFetch (copy of 2026-12-19 22:26 UTC, 2.1 MB): newest 2026-12-18. Only the first 100 KB was read, so whether Poland is there is unknown.",
+  "fields": {
+   "id": "shortcode",
+   "title": "title",
+   "url": "url (https://apply.workable.com/j/{shortcode})",
+   "description": "none in this endpoint - use department + function + employment_type + locations",
+   "date": "published_on (YYYY-MM-DD, no time; created_at has the same format)",
+   "pay": "no field",
+   "location": "country, city, telecommuting (boolean = remote), locations[].country / locations[].countryCode"
+  },
+  "sampleItems": [
+   {
+    "title": "$100 Half-Day Paid Study - Home & DIY Tasks, Los Angeles",
+    "shortcode": "D010B2F5C9",
+    "url": "https://apply.workable.com/j/D010B2F5C9",
+    "published_on": "2026-12-17",
+    "country": "United States",
+    "telecommuting": false,
+    "employment_type": "Part-time"
+   },
+   {
+    "title": "Adult with Own Lab Test Results - Freelance AI Data Contributor",
+    "shortcode": "6FA0EB7E09",
+    "url": "https://apply.workable.com/j/6FA0EB7E09",
+    "published_on": "2026-12-18",
+    "country": "United Kingdom",
+    "telecommuting": true,
+    "employment_type": "Part-time"
+   }
+  ],
+  "suggestedIntervalMin": 120,
+  "noiseFilter": "2 MB per poll. One job is repeated for every country: keep only country=='Poland' (or locations[].countryCode=='PL') or title /Polish|worldwide/i, then collapse equal titles. Without this filter it floods the user with US in-person studies.",
+  "terms": "Public Workable widget endpoint, no key. robots.txt of apply.workable.com disallows nothing (Content-Signal: search=yes, ai-input=yes, ai-train=no).",
+  "eligibilityPoland": "Mindrift is described on aitrainer.work as open worldwide except sanctioned countries.",
+  "verified": true,
+  "enabledByDefault": true,
+  "renderJs": false
+ },
+ {
+  "id": "workable-volga",
+  "name": "Volga Partners - AI evaluators & paid studies",
+  "category": "ai",
+  "lang": "multi",
+  "type": "json",
+  "priority": 2,
+  "itemsPath": "jobs",
+  "url": "https://apply.workable.com/api/v1/widget/accounts/volga-partners",
+  "homepage": "https://apply.workable.com/volga-partners/",
+  "verifiedHow": "Read through WebFetch (copy of 2026-12-18, 396 KB): AI evaluator posts from 2026-12-16.",
+  "fields": {
+   "id": "shortcode",
+   "title": "title",
+   "url": "url (https://apply.workable.com/j/{shortcode})",
+   "description": "none in this endpoint - use department + function + employment_type + locations",
+   "date": "published_on (YYYY-MM-DD, no time; created_at has the same format)",
+   "pay": "no field",
+   "location": "country, city, telecommuting (boolean = remote), locations[].country / locations[].countryCode"
+  },
+  "sampleItems": [
+   {
+    "title": "AI Evaluator - Musicians, Singers & Music Students (0-3 Yrs) | Asia",
+    "country": "Philippines",
+    "telecommuting": true,
+    "employment_type": "Temporary",
+    "published_on": "2026-12-16"
+   },
+   {
+    "title": "AI & Backend Engineer - Production AI & LLM Systems | Pakistan",
+    "shortcode": "E8A9FC868C",
+    "url": "https://apply.workable.com/j/E8A9FC868C",
+    "published_on": "2026-08-19",
+    "country": "Pakistan",
+    "telecommuting": false,
+    "employment_type": "Full-time"
+   }
+  ],
+  "suggestedIntervalMin": 60,
+  "noiseFilter": "Keep telecommuting==true AND employment_type!='Full-time' AND (country=='Poland' OR title /Polish|Europe|EU|worldwide|global/i). Same title repeats per country.",
+  "terms": "Public Workable widget endpoint, no key. robots.txt of apply.workable.com disallows nothing (Content-Signal: search=yes, ai-input=yes, ai-train=no).",
+  "eligibilityPoland": "Unclear; region is written in the title after '|'.",
+  "verified": true,
+  "enabledByDefault": true,
+  "renderJs": false
+ },
+ {
+  "id": "himalayas-annotation",
+  "name": "Himalayas - data annotation & language gigs",
+  "category": "ai",
+  "lang": "en",
+  "type": "json",
+  "priority": 1,
+  "itemsPath": "jobs",
+  "url": "https://himalayas.app/jobs/api/search?q=data%20annotation&sort=recent",
+  "homepage": "https://himalayas.app/jobs",
+  "verifiedHow": "Opened live 2026-12-20 (with &limit=1, which is ignored): 20 items per page, totalCount 1481, newest pubDate 2026-12-20, newest first. Paging is ?page=2.",
+  "fields": {
+   "id": "guid",
+   "title": "title",
+   "url": "guid (clean) or applicationLink (same + ?utm_source=api)",
+   "description": "excerpt (plain) / description (HTML)",
+   "date": "pubDate (epoch SECONDS); expiryDate (epoch seconds)",
+   "pay": "minSalary, maxSalary, currency, salaryPeriod (annual|hourly; all null when unknown)",
+   "location": "locationRestrictions (array of country names; EMPTY array = worldwide)"
+  },
+  "sampleItems": [
+   {
+    "title": "Croatian Language Project Contributor",
+    "companyName": "Productive Playhouse",
+    "employmentType": "Contractor",
+    "locationRestrictions": [
+     "Croatia"
+    ],
+    "pubDate": 1797740858,
+    "guid": "https://himalayas.app/companies/productive-playhouse/jobs/croatian-language-project-contributor"
+   },
+   {
+    "title": "Data Annotator & Quality",
+    "companyName": "SAI Group Ltd",
+    "employmentType": "Full Time",
+    "locationRestrictions": [
+     "India"
+    ],
+    "pubDate": 1797727297,
+    "guid": "https://himalayas.app/companies/sai-group-ltd/jobs/data-annotator-quality"
+   }
+  ],
+  "suggestedIntervalMin": 30,
+  "noiseFilter": "Keep employmentType in {Contractor, Part Time, Temporary, Freelance, Other} (only 'Contractor', 'Full Time' and 'Other' were seen) AND (locationRestrictions empty OR contains 'Poland'). Boost Polish, English, proofreading, evaluator.",
+  "terms": "robots.txt allows /jobs/api (only /jobs?q=, ?page= web pages are disallowed). Content-Signal: search=yes, ai-input=yes, ai-train=yes.",
+  "eligibilityPoland": "Filter by locationRestrictions.",
+  "verified": true,
+  "enabledByDefault": true,
+  "renderJs": false
+ },
+ {
+  "id": "himalayas-ai-trainer",
+  "name": "Himalayas - AI trainer contracts (Mercor, Alignerr, SME Careers...)",
+  "category": "ai",
+  "lang": "en",
+  "type": "json",
+  "priority": 2,
+  "itemsPath": "jobs",
+  "url": "https://himalayas.app/jobs/api/search?q=AI%20trainer&country=PL&employment_type=Contractor&sort=recent",
+  "homepage": "https://himalayas.app/jobs",
+  "verifiedHow": "Read 2026-12-20: 20 items of 201, all employmentType 'Contractor', from Mercor, Alignerr, SME Careers, Xperteez and others.",
+  "fields": {
+   "id": "guid",
+   "title": "title",
+   "url": "guid (clean) or applicationLink (same + ?utm_source=api)",
+   "description": "excerpt (plain) / description (HTML)",
+   "date": "pubDate (epoch SECONDS); expiryDate (epoch seconds)",
+   "pay": "minSalary, maxSalary, currency, salaryPeriod (annual|hourly; all null when unknown)",
+   "location": "locationRestrictions (array of country names; EMPTY array = worldwide)"
+  },
+  "sampleItems": [
+   {
+    "title": "Content Designer - Editorial Specialist - AI Trainer",
+    "companyName": "Mercor",
+    "employmentType": "Contractor",
+    "pubDate": 1796189067,
+    "locationRestrictions": [
+     "(about 90 countries)"
+    ]
+   },
+   {
+    "title": "Data Scientist (Masters)",
+    "companyName": "Alignerr",
+    "employmentType": "Contractor",
+    "pubDate": 1796293147,
+    "locationRestrictions": []
+   }
+  ],
+  "suggestedIntervalMin": 60,
+  "noiseFilter": "Results are NOT strictly sorted by date here: compare guid with the seen list. country=PL could not be confirmed as applied: check locationRestrictions yourself (empty or contains 'Poland'). Titles may start with an emoji.",
+  "terms": "robots.txt allows /jobs/api (only /jobs?q=, ?page= web pages are disallowed). Content-Signal: search=yes, ai-input=yes, ai-train=yes.",
+  "eligibilityPoland": "Filter by locationRestrictions.",
+  "verified": true,
+  "enabledByDefault": true,
+  "renderJs": false
+ },
+ {
+  "id": "olx-dodatkowa-zdalna",
+  "name": "OLX - praca dodatkowa, zdalna",
+  "category": "gigs",
+  "lang": "pl",
+  "type": "json",
+  "priority": 1,
+  "itemsPath": "data",
+  "url": "https://www.olx.pl/api/v1/offers/?offset=0&limit=40&category_id=4&sort_by=created_at:desc&filter_enum_type[0]=halftime&filter_enum_workplace[0]=remote_work_possibility",
+  "homepage": "https://www.olx.pl/praca/",
+  "verifiedHow": "Opened live 2026-12-20 with limit=1: total_elements 171, both filters echoed back in metadata. limit=40 itself was not tested.",
+  "fields": {
+   "id": "id",
+   "title": "title",
+   "url": "url",
+   "description": "description (HTML)",
+   "date": "created_time (ISO 8601, +01:00/+02:00); last_refresh_time changes when the seller bumps the ad",
+   "pay": "params[] where key=='salary' -> value.from, value.to, value.currency, value.type (monthly seen)",
+   "location": "location.city.name, location.region.name"
+  },
+  "sampleItems": [
+   {
+    "id": 1111787104,
+    "title": "Partner handlowy - okna drzwi rolety itd. 30% marży",
+    "created_time": "2026-11-12T22:29:12+01:00",
+    "last_refresh_time": "2026-12-20T11:55:49+01:00",
+    "url": "https://www.olx.pl/oferta/praca/partner-handlowy-...-CID4-ID1deVC4.html",
+    "params": [
+     {
+      "key": "type",
+      "value": {
+       "key": "halftime",
+       "label": "Praca dodatkowa"
+      }
+     },
+     {
+      "key": "salary",
+      "value": {
+       "from": 5000,
+       "to": 20000,
+       "currency": "PLN",
+       "type": "monthly"
+      }
+     },
+     {
+      "key": "remuneration_system",
+      "value": {
+       "key": "commission_only",
+       "label": "Tylko prowizja"
+      }
+     }
+    ]
+   },
+   {
+    "id": 1084418054,
+    "title": "Korepetytor / Korepetytorka Matematyki (ONLINE)",
+    "created_time": "2026-07-09T09:00:57+02:00",
+    "params": [
+     {
+      "key": "salary",
+      "value": {
+       "from": 2000,
+       "to": 4000,
+       "currency": "PLN",
+       "type": "monthly"
+      }
+     }
+    ]
+   }
+  ],
+  "suggestedIntervalMin": 10,
+  "noiseFilter": "sort_by=created_at:desc actually sorts by refresh time: old ads are bumped to the top. Notify only for an unseen id AND created_time younger than about 48 h. Use params[key=type].value.key (halftime, b2b), params[key=workplace].value.key (remote_work_possibility, hybrid) and params[key=remuneration_system].value.key. Exclude commission_only and /prowizj|sprzeda|handlow|telemarket|okna|fotowolt|ubezpiecz|MLM/i. Boost /tester|testow|korekt|teksty|przepisyw|Excel|ankiet|wprowadzanie danych|asystent/i.",
+  "terms": "robots.txt disallows /api/ in general but explicitly ALLOWS /api/v1/offers/. The site's regulations (regulamin) were not checked.",
+  "eligibilityPoland": "Poland only.",
+  "verified": true,
+  "enabledByDefault": true,
+  "renderJs": false
+ },
+ {
+  "id": "olx-tester-zdalna",
+  "name": "OLX - zdalnie: tester",
+  "category": "testing",
+  "lang": "pl",
+  "type": "json",
+  "priority": 2,
+  "itemsPath": "data",
+  "url": "https://www.olx.pl/api/v1/offers/?offset=0&limit=40&category_id=4&query=tester&sort_by=created_at:desc&filter_enum_workplace[0]=remote_work_possibility",
+  "homepage": "https://www.olx.pl/praca/q-tester/",
+  "verifiedHow": "Opened live 2026-12-20 with limit=1: total_elements 71. The same URL shape takes other queries (query=praca%20zdalna%20dorywcza gave 106). homepage URL not opened.",
+  "fields": {
+   "id": "id",
+   "title": "title",
+   "url": "url",
+   "description": "description (HTML)",
+   "date": "created_time (ISO 8601, +01:00/+02:00); last_refresh_time changes when the seller bumps the ad",
+   "pay": "params[] where key=='salary' -> value.from, value.to, value.currency, value.type (monthly seen)",
+   "location": "location.city.name, location.region.name"
+  },
+  "sampleItems": [
+   {
+    "id": 1116929763,
+    "title": "ELEKTRONIK DIAGNOSTA | Własny Warsztat | Praca Zdalna | B2B ...",
+    "created_time": "2026-12-05T13:52:30+01:00",
+    "last_refresh_time": "2026-12-19T13:54:40+01:00"
+   }
+  ],
+  "suggestedIntervalMin": 30,
+  "noiseFilter": "The query searches full text, so the word must be checked again in the TITLE: /tester|testow|gier|gry|QA|ankiet/i. sort_by=created_at:desc actually sorts by refresh time: old ads are bumped to the top. Notify only for an unseen id AND created_time younger than about 48 h. Use params[key=type].value.key (halftime, b2b), params[key=workplace].value.key (remote_work_possibility, hybrid) and params[key=remuneration_system].value.key. Exclude commission_only and /prowizj|sprzeda|handlow|telemarket|okna|fotowolt|ubezpiecz|MLM/i. Boost /tester|testow|korekt|teksty|przepisyw|Excel|ankiet|wprowadzanie danych|asystent/i.",
+  "terms": "robots.txt disallows /api/ in general but explicitly ALLOWS /api/v1/offers/. The site's regulations (regulamin) were not checked.",
+  "eligibilityPoland": "Poland only.",
+  "verified": true,
+  "enabledByDefault": true,
+  "renderJs": false
+ },
+ {
+  "id": "useme-prace-biurowe",
+  "name": "Useme - prace biurowe",
+  "category": "gigs",
+  "lang": "pl",
+  "type": "html",
+  "priority": 1,
+  "url": "https://useme.com/pl/jobs/category/prace-biurowe,40/?order_by=-published_on",
+  "homepage": "https://useme.com/pl/jobs/",
+  "verifiedHow": "Opened live 2026-12-20: 20 jobs per page (2991 in the archive), newest first, newest id 148871.",
+  "fields": {
+   "id": "number before the final slash in href: /,(\\d+)\\/$/",
+   "title": "link text",
+   "url": "https://useme.com{href}",
+   "description": "p text (cut with ...)",
+   "date": "no posting date; only 'Znika za 28 dni' (expires in) - use first-seen time; higher id = newer",
+   "pay": "text of the 'Budżet' element: '1500,00 PLN' or 'Do negocjacji' (comma decimals)",
+   "location": "none (remote)"
+  },
+  "html": {
+   "itemSelector": "article:has(a[href^='/pl/jobs/'])",
+   "titleSelector": "a[href^='/pl/jobs/']:not([href*='/category/'])",
+   "urlSelector": "a[href^='/pl/jobs/']:not([href*='/category/'])",
+   "payselector": "[title='Budżet'], [aria-label='Budżet']"
+  },
+  "sampleItems": [
+   {
+    "href": "/pl/jobs/odpowiadanie-na-emaile,148619/",
+    "title": "Odpowiadanie na emaile",
+    "pay": "1500,00 PLN",
+    "category": "Obsługa klienta",
+    "expires": "Znika za 21 dni"
+   },
+   {
+    "href": "/pl/jobs/zlece-wykonanie-bazy-danych-spolek,148515/",
+    "title": "Zlecę wykonanie bazy danych spółek",
+    "pay": "150,00 PLN",
+    "category": "Bazy danych",
+    "expires": "Znika za 18 dni"
+   }
+  ],
+  "suggestedIntervalMin": 15,
+  "noiseFilter": "Payselector is a guess from the accessible name 'Budżet'; fall back to the regex /(\\d[\\d\\s]*,\\d{2})\\s*PLN|Do negocjacji/ on the article text. Titles and slugs can be cut. Boost Excel, wprowadzanie danych, badanie rynku, korekta, asystent; exclude /telefon|handlow|sprzeda|doradca podatkowy/i.",
+  "terms": "robots.txt allows /pl/jobs/ (only /new/invitation/ and /*/post-offer/ are disallowed); Crawl-delay: 10 seconds, so space out the Useme requests.",
+  "eligibilityPoland": "Poland; paid without a company through Useme.",
+  "itemsPath": "",
+  "verified": true,
+  "enabledByDefault": true,
+  "renderJs": false
+ },
+ {
+  "id": "useme-copywriting",
+  "name": "Useme - copywriting, teksty, korekta",
+  "category": "gigs",
+  "lang": "pl",
+  "type": "html",
+  "priority": 1,
+  "url": "https://useme.com/pl/jobs/category/marketing,37/copywriting-i-teksty,110/?order_by=-published_on",
+  "homepage": "https://useme.com/pl/jobs/",
+  "verifiedHow": "Read 2026-12-20 without JavaScript: 20 jobs per page (2436 in the archive), newest id 148852.",
+  "fields": {
+   "id": "number before the final slash in href: /,(\\d+)\\/$/",
+   "title": "link text",
+   "url": "https://useme.com{href}",
+   "description": "p text (cut with ...)",
+   "date": "no posting date; only 'Znika za 28 dni' (expires in) - use first-seen time; higher id = newer",
+   "pay": "text of the 'Budżet' element: '1500,00 PLN' or 'Do negocjacji' (comma decimals)",
+   "location": "none (remote)"
+  },
+  "html": {
+   "itemSelector": "article:has(a[href^='/pl/jobs/'])",
+   "titleSelector": "a[href^='/pl/jobs/']:not([href*='/category/'])",
+   "urlSelector": "a[href^='/pl/jobs/']:not([href*='/category/'])",
+   "payselector": "[title='Budżet'], [aria-label='Budżet']"
+  },
+  "sampleItems": [
+   {
+    "href": "/pl/jobs/korekta-jezykowa-polskiej-ksiazki-dla-dzieci-6-12-lat-ok-35-tys-znakow,148816/",
+    "title": "Korekta językowa polskiej książki dla dzieci 6–12 lat (ok. 35 tys. znaków)",
+    "pay": "300,00 PLN",
+    "expires": "Znika za 8 dni"
+   },
+   {
+    "href": "/pl/jobs/przygotowanie-artykulow-cm-i-bloga,148805/",
+    "title": "Przygotowanie artykułów CM i bloga",
+    "pay": "360,00 PLN",
+    "expires": "Znika za 26 dni"
+   }
+  ],
+  "suggestedIntervalMin": 15,
+  "noiseFilter": "Payselector is a guess from the accessible name 'Budżet'; fall back to the regex /(\\d[\\d\\s]*,\\d{2})\\s*PLN|Do negocjacji/ on the article text. Titles and slugs can be cut. Boost korekta, redakcja, artykuł, opis; optional exclude SEO.",
+  "terms": "robots.txt allows /pl/jobs/ (only /new/invitation/ and /*/post-offer/ are disallowed); Crawl-delay: 10 seconds, so space out the Useme requests.",
+  "eligibilityPoland": "Poland.",
+  "itemsPath": "",
+  "verified": true,
+  "enabledByDefault": true,
+  "renderJs": false
+ },
+ {
+  "id": "useme-all",
+  "name": "Useme - wszystkie zlecenia",
+  "category": "gigs",
+  "lang": "pl",
+  "type": "html",
+  "priority": 3,
+  "enabledByDefault": false,
+  "url": "https://useme.com/pl/jobs/?order_by=-published_on",
+  "homepage": "https://useme.com/pl/jobs/",
+  "verifiedHow": "/pl/jobs/ read 2026-12-20 without JavaScript, newest id 148888; the order_by link is on that page. Category URLs seen there too: tlumaczenia,39/ , zlecenia-dla-studentow,5/ , prace-biurowe,40/badanie-rynku,135/ (under /pl/jobs/category/).",
+  "fields": {
+   "id": "number before the final slash in href: /,(\\d+)\\/$/",
+   "title": "link text",
+   "url": "https://useme.com{href}",
+   "description": "p text (cut with ...)",
+   "date": "no posting date; only 'Znika za 28 dni' (expires in) - use first-seen time; higher id = newer",
+   "pay": "text of the 'Budżet' element: '1500,00 PLN' or 'Do negocjacji' (comma decimals)",
+   "location": "none (remote)"
+  },
+  "html": {
+   "itemSelector": "article:has(a[href^='/pl/jobs/'])",
+   "titleSelector": "a[href^='/pl/jobs/']:not([href*='/category/'])",
+   "urlSelector": "a[href^='/pl/jobs/']:not([href*='/category/'])",
+   "payselector": "[title='Budżet'], [aria-label='Budżet']"
+  },
+  "sampleItems": [
+   {
+    "href": "/pl/jobs/audyt-poprawa-i-dalszy-rozwoj-arkuszy-excel-budzet-domowy-i-firmowy-lite-i-pro,148881/",
+    "title": "Audyt, poprawa i dalszy rozwój arkuszy Excel - budżet domowy i firmowy",
+    "pay": "800,00 PLN",
+    "expires": "w 28 dni"
+   }
+  ],
+  "suggestedIntervalMin": 15,
+  "noiseFilter": "Payselector is a guess from the accessible name 'Budżet'; fall back to the regex /(\\d[\\d\\s]*,\\d{2})\\s*PLN|Do negocjacji/ on the article text. Titles and slugs can be cut. Include only /excel|word|powerpoint|testow|tester|korekt|tekst|tłumacz|ankiet|badani|przepis|dane|AI/i. If enabled, dedupe by id against the two category feeds.",
+  "terms": "robots.txt allows /pl/jobs/ (only /new/invitation/ and /*/post-offer/ are disallowed); Crawl-delay: 10 seconds, so space out the Useme requests.",
+  "eligibilityPoland": "Poland.",
+  "itemsPath": "",
+  "verified": true,
+  "renderJs": false
+ },
+ {
+  "id": "freelancer-proofreading-annotation",
+  "name": "Freelancer.com - proofreading, annotation, transcription, Polish",
+  "category": "gigs",
+  "lang": "en",
+  "type": "json",
+  "priority": 1,
+  "enabledByDefault": true,
+  "itemsPath": "result.projects",
+  "url": "https://www.freelancer.com/api/projects/0.1/projects/active/?limit=20&sort_field=time_submitted&jobs[]=3428&jobs[]=3430&jobs[]=48&jobs[]=535&jobs[]=121&full_description=true&compact=true",
+  "homepage": "https://www.freelancer.com/jobs/",
+  "verifiedHow": "Opened live 2026-12-20 with limit=2: total_count 282, newest submitted 2026-12-20, minutes before the check.",
+  "fields": {
+   "id": "id",
+   "title": "title",
+   "url": "https://www.freelancer.com/projects/{seo_url}",
+   "description": "description (needs full_description=true; otherwise preview_description, 100 characters)",
+   "date": "time_submitted (epoch SECONDS); time_updated changes later",
+   "pay": "budget.minimum, budget.maximum, currency.code, type (fixed|hourly); convert with currency.exchange_rate (to USD)",
+   "location": "none useful; use language ('en','pl')"
+  },
+  "sampleItems": [
+   {
+    "id": 40876116,
+    "title": "Proofread Business Word Document",
+    "seo_url": "business-writing/Proofread-Business-Word-Document",
+    "type": "hourly",
+    "budget": {
+     "minimum": 750.0,
+     "maximum": 1250.0
+    },
+    "currency": {
+     "code": "INR",
+     "exchange_rate": 0.010833
+    },
+    "time_submitted": 1797767353,
+    "bid_stats": {
+     "bid_count": 5
+    },
+    "language": "en"
+   },
+   {
+    "id": 40875540,
+    "title": "Native-level Malay listener — pronunciation check for short Bible films",
+    "seo_url": "proofreading/Native-level-Malay-listener",
+    "type": "fixed",
+    "budget": {
+     "minimum": 10.0,
+     "maximum": 30.0
+    },
+    "currency": {
+     "code": "USD"
+    },
+    "time_submitted": 1797722590,
+    "time_updated": 1797766101
+   }
+  ],
+  "suggestedIntervalMin": 5,
+  "noiseFilter": "query= matches full text and is very loose (query=polish returned UI 'polish' jobs), so use jobs[] skill IDs instead. Verified IDs: 39 Data Entry, 55 Excel, 686 Microsoft Office, 197 Word, 48 Proofreading, 104 Editing, 121 Transcription, 129 Virtual Assistant, 535 Polish Translator, 3428 Data Annotation, 3430 Data Labeling, 2013 Game Testing, 317 Usability Testing, 219 Website Testing. Drop upgrades.NDA/fulltime if unwanted, currency.code=='INR', bid_stats.bid_count>40 and /Indian freelancer|India only/i. Exclude titles naming other languages.",
+  "terms": "Public API, no key needed for this endpoint. robots.txt disallows neither /api/ nor /rss.xml. API terms and rate limit not checked.",
+  "eligibilityPoland": "Worldwide platform; some clients limit by country in the text.",
+  "verified": true,
+  "renderJs": false
+ },
+ {
+  "id": "freelancer-testing",
+  "name": "Freelancer.com - game, website & usability testing",
+  "category": "testing",
+  "lang": "en",
+  "type": "json",
+  "priority": 1,
+  "enabledByDefault": true,
+  "itemsPath": "result.projects",
+  "url": "https://www.freelancer.com/api/projects/0.1/projects/active/?limit=20&sort_field=time_submitted&jobs[]=2013&jobs[]=317&jobs[]=219&full_description=true&compact=true",
+  "homepage": "https://www.freelancer.com/jobs/",
+  "verifiedHow": "Opened live 2026-12-20 with limit=2: total_count 51, newest submitted 2026-12-20.",
+  "fields": {
+   "id": "id",
+   "title": "title",
+   "url": "https://www.freelancer.com/projects/{seo_url}",
+   "description": "description (needs full_description=true; otherwise preview_description, 100 characters)",
+   "date": "time_submitted (epoch SECONDS); time_updated changes later",
+   "pay": "budget.minimum, budget.maximum, currency.code, type (fixed|hourly); convert with currency.exchange_rate (to USD)",
+   "location": "none useful; use language ('en','pl')"
+  },
+  "sampleItems": [
+   {
+    "id": 40876057,
+    "title": "Experienced Roblox Players Needed",
+    "seo_url": "roblox/Experienced-Roblox-Players-Needed",
+    "type": "fixed",
+    "budget": {
+     "minimum": 100.0,
+     "maximum": 150.0
+    },
+    "currency": {
+     "code": "EUR",
+     "exchange_rate": 1.06685
+    },
+    "time_submitted": 1797759392,
+    "bid_stats": {
+     "bid_count": 28
+    }
+   },
+   {
+    "id": 40875733,
+    "title": "Build a Roblox Incremental Game",
+    "seo_url": "game-design/Build-Roblox-Incremental-Game",
+    "type": "fixed",
+    "budget": {
+     "minimum": 10.0,
+     "maximum": 30.0
+    },
+    "currency": {
+     "code": "USD"
+    },
+    "time_submitted": 1797741194
+   }
+  ],
+  "suggestedIntervalMin": 10,
+  "noiseFilter": "query= matches full text and is very loose (query=polish returned UI 'polish' jobs), so use jobs[] skill IDs instead. Verified IDs: 39 Data Entry, 55 Excel, 686 Microsoft Office, 197 Word, 48 Proofreading, 104 Editing, 121 Transcription, 129 Virtual Assistant, 535 Polish Translator, 3428 Data Annotation, 3430 Data Labeling, 2013 Game Testing, 317 Usability Testing, 219 Website Testing. Drop upgrades.NDA/fulltime if unwanted, currency.code=='INR', bid_stats.bid_count>40 and /Indian freelancer|India only/i. Developers tag build jobs as testing: exclude titles with /build|develop|developer|design/i.",
+  "terms": "Public API, no key needed for this endpoint. robots.txt disallows neither /api/ nor /rss.xml. API terms and rate limit not checked.",
+  "eligibilityPoland": "Worldwide platform; some clients limit by country in the text.",
+  "verified": true,
+  "renderJs": false
+ },
+ {
+  "id": "freelancer-office",
+  "name": "Freelancer.com - data entry & Excel",
+  "category": "gigs",
+  "lang": "en",
+  "type": "json",
+  "priority": 2,
+  "enabledByDefault": true,
+  "itemsPath": "result.projects",
+  "url": "https://www.freelancer.com/api/projects/0.1/projects/active/?limit=20&sort_field=time_submitted&jobs[]=39&jobs[]=55&languages[]=en&languages[]=pl&full_description=true&compact=true",
+  "homepage": "https://www.freelancer.com/jobs/",
+  "verifiedHow": "Opened live 2026-12-20 with limit=1&job_details=true instead of full_description: total_count 418, newest 2026-12-20.",
+  "fields": {
+   "id": "id",
+   "title": "title",
+   "url": "https://www.freelancer.com/projects/{seo_url}",
+   "description": "description (needs full_description=true; otherwise preview_description, 100 characters)",
+   "date": "time_submitted (epoch SECONDS); time_updated changes later",
+   "pay": "budget.minimum, budget.maximum, currency.code, type (fixed|hourly); convert with currency.exchange_rate (to USD)",
+   "location": "none useful; use language ('en','pl')"
+  },
+  "sampleItems": [
+   {
+    "id": 40876195,
+    "title": "Jio_Mart - Daily Data Entry",
+    "seo_url": "data-entry/Jio-Mart-Daily-Data-Entry",
+    "type": "fixed",
+    "budget": {
+     "minimum": 250.0,
+     "maximum": 750.0
+    },
+    "currency": {
+     "code": "AUD"
+    },
+    "time_submitted": 1797766838,
+    "bid_stats": {
+     "bid_count": 17
+    }
+   }
+  ],
+  "suggestedIntervalMin": 10,
+  "noiseFilter": "query= matches full text and is very loose (query=polish returned UI 'polish' jobs), so use jobs[] skill IDs instead. Verified IDs: 39 Data Entry, 55 Excel, 686 Microsoft Office, 197 Word, 48 Proofreading, 104 Editing, 121 Transcription, 129 Virtual Assistant, 535 Polish Translator, 3428 Data Annotation, 3430 Data Labeling, 2013 Game Testing, 317 Usability Testing, 219 Website Testing. Drop upgrades.NDA/fulltime if unwanted, currency.code=='INR', bid_stats.bid_count>40 and /Indian freelancer|India only/i. The noisiest of the four: require at least about 20 USD and a keyword such as Excel, Word, PowerPoint, formatting.",
+  "terms": "Public API, no key needed for this endpoint. robots.txt disallows neither /api/ nor /rss.xml. API terms and rate limit not checked.",
+  "eligibilityPoland": "Worldwide platform; some clients limit by country in the text.",
+  "verified": true,
+  "renderJs": false
+ },
+ {
+  "id": "freelancer-polish-language",
+  "name": "Freelancer.com - projects written in Polish",
+  "category": "gigs",
+  "lang": "pl",
+  "type": "json",
+  "priority": 1,
+  "enabledByDefault": true,
+  "itemsPath": "result.projects",
+  "url": "https://www.freelancer.com/api/projects/0.1/projects/active/?limit=20&sort_field=time_submitted&languages[]=pl&full_description=true&compact=true",
+  "homepage": "https://www.freelancer.com/jobs/",
+  "verifiedHow": "Opened live 2026-12-20 with limit=2&job_details=true: total_count 4, newest 2026-12-18. Low volume.",
+  "fields": {
+   "id": "id",
+   "title": "title",
+   "url": "https://www.freelancer.com/projects/{seo_url}",
+   "description": "description (needs full_description=true; otherwise preview_description, 100 characters)",
+   "date": "time_submitted (epoch SECONDS); time_updated changes later",
+   "pay": "budget.minimum, budget.maximum, currency.code, type (fixed|hourly); convert with currency.exchange_rate (to USD)",
+   "location": "none useful; use language ('en','pl')"
+  },
+  "sampleItems": [
+   {
+    "id": 40874160,
+    "title": "Stworzenie Bota do Gry Przeglądarkowej -- 2",
+    "seo_url": "game-development/Stworzenie-Bota-Gry-Przegl-darkowej-40874160",
+    "language": "pl",
+    "type": "fixed",
+    "budget": {
+     "minimum": 30.0,
+     "maximum": 250.0
+    },
+    "currency": {
+     "code": "USD"
+    },
+    "time_submitted": 1797633850
+   }
+  ],
+  "suggestedIntervalMin": 15,
+  "noiseFilter": "query= matches full text and is very loose (query=polish returned UI 'polish' jobs), so use jobs[] skill IDs instead. Verified IDs: 39 Data Entry, 55 Excel, 686 Microsoft Office, 197 Word, 48 Proofreading, 104 Editing, 121 Transcription, 129 Virtual Assistant, 535 Polish Translator, 3428 Data Annotation, 3430 Data Labeling, 2013 Game Testing, 317 Usability Testing, 219 Website Testing. Drop upgrades.NDA/fulltime if unwanted, currency.code=='INR', bid_stats.bid_count>40 and /Indian freelancer|India only/i. Few items, so show all except programming.",
+  "terms": "Public API, no key needed for this endpoint. robots.txt disallows neither /api/ nor /rss.xml. API terms and rate limit not checked.",
+  "eligibilityPoland": "Worldwide platform; some clients limit by country in the text.",
+  "verified": true,
+  "renderJs": false
+ },
+ {
+  "id": "freelancehunt-rss",
+  "name": "Freelancehunt - new projects",
+  "category": "gigs",
+  "lang": "multi",
+  "type": "rss",
+  "priority": 3,
+  "enabledByDefault": false,
+  "url": "https://freelancehunt.com/projects.rss",
+  "homepage": "https://freelancehunt.com/projects",
+  "verifiedHow": "Read 2026-12-20: RSS 2.0, 50 items, newest 2026-12-20 05:51 +0200.",
+  "fields": {
+   "id": "guid (equal to link)",
+   "title": "title (price is appended: '... - 1000UAH')",
+   "url": "link (cut the query string)",
+   "description": "description",
+   "date": "pubDate (RFC 822, +0200)",
+   "pay": "regex on title: / - (\\d+)([A-Z]{3})$/",
+   "location": "none",
+   "category": "category (0-2 per item)"
+  },
+  "sampleItems": [
+   {
+    "title": "Директ-менеджер Instagram с опытом, английский язык, США - 1000UAH",
+    "link": "https://freelancehunt.com/project/direkt-menedzher-instagram-dosvidom-angliyska-ssha/1670240.html?utm_source=rss&utm_medium=feed&utm_campaign=new_projects",
+    "pubDate": "Sun, 20 Dec 2026 05:51:14 +0200",
+    "category": [
+     "Интернет-магазины и e-commerce",
+     "Поиск и сбор информации"
+    ]
+   }
+  ],
+  "suggestedIntervalMin": 30,
+  "noiseFilter": "Items are mostly Russian/Ukrainian: keep only Latin-script titles or PLN prices, otherwise leave it off.",
+  "terms": "robots.txt does not disallow /projects.rss but disallows URLs containing utm_source= (links in the feed have it) and blocks named AI training crawlers; Content-signal ai-train=no.",
+  "eligibilityPoland": "Has a Polish section, but this feed is not Polish.",
+  "itemsPath": "",
+  "verified": true,
+  "renderJs": false
+ },
+ {
+  "id": "remoteok-testing",
+  "name": "Remote OK - tag testing",
+  "category": "gigs",
+  "lang": "en",
+  "type": "json",
+  "priority": 3,
+  "enabledByDefault": false,
+  "url": "https://remoteok.com/api?tag=testing",
+  "homepage": "https://remoteok.com/",
+  "verifiedHow": "Read 2026-12-20: root array, 365 KB, newest 2026-12-19. Element 0 is a legal notice, not a job.",
+  "fields": {
+   "id": "id (string)",
+   "title": "position",
+   "url": "url",
+   "description": "description (HTML)",
+   "date": "date (ISO 8601) or epoch (seconds)",
+   "pay": "salary_min, salary_max (annual USD, 0 = unknown)",
+   "location": "location (often empty)"
+  },
+  "sampleItems": [
+   {
+    "id": "1139117",
+    "position": "Firearms and Ammunition Specialist",
+    "company": "Prointegrate",
+    "epoch": 1797552046,
+    "date": "2026-12-18T00:00:46+00:00",
+    "salary_min": 62400,
+    "salary_max": 195000,
+    "location": "",
+    "url": "https://remoteOK.com/remote-jobs/remote-firearms-and-ammunition-specialist-prointegrate-1139117"
+   }
+  ],
+  "suggestedIntervalMin": 120,
+  "noiseFilter": "Skip elements without 'position'. Tags are loose (a recruiter job has the tag testing) and most jobs are full-time: require /contract|freelance|part.?time|AI train|annotat|evaluat/i in position or description.",
+  "terms": "API terms: link back to the Remote OK URL (followed link) and name Remote OK as the source; do not use the logo. robots.txt crawl-delay 1.",
+  "eligibilityPoland": "Varies.",
+  "itemsPath": "",
+  "verified": true,
+  "renderJs": false
+ },
+ {
+  "id": "jobicy-remote",
+  "name": "Jobicy - remote jobs",
+  "category": "gigs",
+  "lang": "en",
+  "type": "json",
+  "priority": 3,
+  "enabledByDefault": false,
+  "itemsPath": "jobs",
+  "url": "https://jobicy.com/api/v2/remote-jobs?count=50&tag=ai%20trainer",
+  "homepage": "https://jobicy.com/",
+  "verifiedHow": "Read 2026-12-20 with count=3: 3 items, newest 2026-12-20T07:26Z, but the results were US health jobs - the tag filter is loose. count=50 not tested.",
+  "fields": {
+   "id": "id",
+   "title": "jobTitle",
+   "url": "url",
+   "description": "jobExcerpt / jobDescription (HTML)",
+   "date": "pubDate (ISO 8601, +00:00)",
+   "pay": "salaryMin, salaryMax, salaryCurrency, salaryPeriod (keys missing when unknown)",
+   "location": "jobGeo"
+  },
+  "sampleItems": [
+   {
+    "id": 170061,
+    "jobTitle": "Group Exercise & Education Provider – Pulmonary Rehab",
+    "companyName": "Aviary Health",
+    "jobType": [
+     "Contract"
+    ],
+    "jobGeo": "USA",
+    "pubDate": "2026-12-20T07:20:26+00:00",
+    "salaryMin": 30,
+    "salaryMax": 30,
+    "salaryCurrency": "USD",
+    "salaryPeriod": "hourly"
+   }
+  ],
+  "suggestedIntervalMin": 240,
+  "noiseFilter": "Keep jobType containing Contract/Freelance/Part-Time, jobGeo in {Anywhere, Europe, EMEA, Poland} and title /AI|annotat|evaluat|writer|editor|proofread|test|language/i.",
+  "terms": "The response carries migrationNotice and friendlyNotice keys pointing to a newer 'unifiedEndpoint' - this v2 URL may go away. robots.txt does not disallow /api/.",
+  "eligibilityPoland": "Only via jobGeo.",
+  "verified": true,
+  "renderJs": false
+ },
+ {
+  "id": "reddit-gigs-multi",
+  "name": "Reddit - [TASK]/[HIRING] (several subreddits)",
+  "category": "gigs",
+  "lang": "en",
+  "type": "rss",
+  "priority": 2,
+  "verified": false,
+  "enabledByDefault": false,
+  "url": "https://www.reddit.com/r/slavelabour+forhire+HireaWriter+playtesters/new/.rss?limit=50",
+  "homepage": "https://www.reddit.com/r/slavelabour/new/",
+  "verifiedHow": "NOT VERIFIED. WebFetch was refused ('Access to this website has been blocked'), so it was left there as instructed and not tried another way. URL shape and field names are from general knowledge.",
+  "fields": {
+   "id": "entry > id",
+   "title": "entry > title",
+   "url": "entry > link[href]",
+   "description": "entry > content (escaped HTML)",
+   "date": "entry > updated (ISO 8601)",
+   "pay": "regex on title",
+   "location": "none"
+  },
+  "sampleItems": [],
+  "suggestedIntervalMin": 10,
+  "noiseFilter": "Atom format, not RSS 2.0. Title must match /\\[(TASK|HIRING)\\]/i; drop [OFFER], [FOR HIRE], /homework|exam|essay|account|upvote|review/i.",
+  "terms": "Reddit restricts automated access; check its current rules before enabling. Expect 403/429.",
+  "eligibilityPoland": "Mostly worldwide (PayPal).",
+  "itemsPath": "",
+  "renderJs": false
+ }
+]

@@ -1,0 +1,13 @@
+// Rysuje ikony aplikacji i zasobnika z jednego znaku (czajka).
+import { execFileSync } from 'node:child_process'; import fs from 'node:fs'; import path from 'node:path'; import pngToIco from 'png-to-ico';
+const B = path.resolve('build'), T = fs.mkdtempSync('/tmp/ico-');
+const bird = (c) => `<path d="M45 23 C36 20 28 13 25 3" fill="none" stroke="${c.d}" stroke-width="${c.w ?? 4}" stroke-linecap="round"/><path d="M47 20 C41 15 37 9 36 2" fill="none" stroke="${c.d}" stroke-width="${c.w2 ?? 2.8}" stroke-linecap="round"/><path d="M40 30 C40 21 47 17 54 18 C61 19 64 24 64 29 L74 32 L63 35 C61 41 58 43 58 50 C58 60 50 68 38 70 L8 74 C16 66 24 60 29 52 C34 45 40 41 40 30 Z" fill="${c.d}"/>${c.b ? `<path d="M62 36 C61 41 58 43 58 50 C58 60 50 68 38 70 L32 71 C42 64 47 58 48 50 C49 44 55 41 62 36 Z" fill="${c.b}"/><path d="M8 74 L26 71 C22 75 17 77 12 77 Z" fill="${c.t}"/><circle cx="55" cy="27" r="2.8" fill="#fff"/>` : ''}`;
+const app = (r) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024"><rect x="${r ? 100 : 0}" y="${r ? 100 : 0}" width="${r ? 824 : 1024}" height="${r ? 824 : 1024}" rx="${r ? 185 : 150}" fill="#9fc7b8"/><g transform="${r ? 'translate(204 200) scale(7.9)' : 'translate(106 96) scale(10.2)'}">${bird({ d: '#0b3c34', b: '#f7fbf9', t: '#d9783f', w: 4.4, w2: 3 })}</g></svg>`;
+const tray = (c) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 80 80">${bird({ d: c, w: 6, w2: 4.4 })}</svg>`;
+const shot = (name, svg, size) => { const f = path.join(T, name + '.html'); fs.writeFileSync(f, `<body style="margin:0"><style>svg{display:block;width:${size}px;height:${size}px}</style>${svg}`); execFileSync('google-chrome', ['--headless=new', '--no-sandbox', '--disable-gpu', '--hide-scrollbars', '--force-device-scale-factor=1', '--default-background-color=00000000', `--window-size=${size},${size}`, `--screenshot=${path.join(B, name)}`, 'file://' + f], { stdio: 'ignore' }); };
+shot('icon-mac.png', app(true), 1024); shot('icon.png', app(false), 512);
+shot('trayTemplate.png', tray('#000'), 18); shot('trayTemplate@2x.png', tray('#000'), 36);
+const win = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 80 80"><rect width="80" height="80" rx="14" fill="#9fc7b8"/><g transform="translate(5 2) scale(.9)">${bird({ d: '#0b3c34', b: '#f7fbf9', t: '#d9783f', w: 5 })}</g></svg>`;
+for (const [n, s] of [['tray.png', 16], ['tray@1.5x.png', 24], ['tray@2x.png', 32]]) shot(n, win, s);
+const sizes = [16, 24, 32, 48, 64, 128, 256].map((s) => { shot(`i${s}.png`, app(false), s); return path.join(B, `i${s}.png`); });
+fs.writeFileSync(path.join(B, 'icon.ico'), await pngToIco(sizes)); sizes.forEach((f) => fs.rmSync(f));

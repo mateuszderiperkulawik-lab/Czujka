@@ -1,0 +1,882 @@
+[
+ {
+  "pattern": "opłata rekrutacyjna",
+  "reason": "Prośba o wpłatę przed rozpoczęciem pracy. Uczciwy zleceniodawca płaci Tobie, a nie odwrotnie."
+ },
+ {
+  "pattern": "opłata wpisowa",
+  "reason": "Prośba o wpłatę przed rozpoczęciem pracy. Uczciwy zleceniodawca płaci Tobie, a nie odwrotnie."
+ },
+ {
+  "pattern": "opłata rejestracyjna",
+  "reason": "Prośba o wpłatę przed rozpoczęciem pracy. Uczciwy zleceniodawca płaci Tobie, a nie odwrotnie."
+ },
+ {
+  "pattern": "opłata startowa",
+  "reason": "Prośba o wpłatę przed rozpoczęciem pracy. Uczciwy zleceniodawca płaci Tobie, a nie odwrotnie."
+ },
+ {
+  "pattern": "opłata aktywacyjna",
+  "reason": "Prośba o wpłatę przed rozpoczęciem pracy. Uczciwy zleceniodawca płaci Tobie, a nie odwrotnie."
+ },
+ {
+  "pattern": "opłata za szkolenie",
+  "reason": "Prośba o wpłatę przed rozpoczęciem pracy. Uczciwy zleceniodawca płaci Tobie, a nie odwrotnie."
+ },
+ {
+  "pattern": "pakiet startowy",
+  "reason": "Prośba o wpłatę przed rozpoczęciem pracy. Uczciwy zleceniodawca płaci Tobie, a nie odwrotnie."
+ },
+ {
+  "pattern": "wpłać kaucję",
+  "reason": "Prośba o wpłatę przed rozpoczęciem pracy. Uczciwy zleceniodawca płaci Tobie, a nie odwrotnie."
+ },
+ {
+  "pattern": "kaucja zwrotna",
+  "reason": "Prośba o wpłatę przed rozpoczęciem pracy. Uczciwy zleceniodawca płaci Tobie, a nie odwrotnie."
+ },
+ {
+  "pattern": "zaliczka na materiały",
+  "reason": "Prośba o wpłatę przed rozpoczęciem pracy. Uczciwy zleceniodawca płaci Tobie, a nie odwrotnie."
+ },
+ {
+  "pattern": "wpłata początkowa",
+  "reason": "Prośba o wpłatę przed rozpoczęciem pracy. Uczciwy zleceniodawca płaci Tobie, a nie odwrotnie."
+ },
+ {
+  "pattern": "registration fee",
+  "reason": "Prośba o wpłatę przed rozpoczęciem pracy. Uczciwy zleceniodawca płaci Tobie, a nie odwrotnie."
+ },
+ {
+  "pattern": "upfront payment",
+  "reason": "Prośba o wpłatę przed rozpoczęciem pracy. Uczciwy zleceniodawca płaci Tobie, a nie odwrotnie."
+ },
+ {
+  "pattern": "upfront fee",
+  "reason": "Prośba o wpłatę przed rozpoczęciem pracy. Uczciwy zleceniodawca płaci Tobie, a nie odwrotnie."
+ },
+ {
+  "pattern": "training fee",
+  "reason": "Prośba o wpłatę przed rozpoczęciem pracy. Uczciwy zleceniodawca płaci Tobie, a nie odwrotnie."
+ },
+ {
+  "pattern": "starter kit fee",
+  "reason": "Prośba o wpłatę przed rozpoczęciem pracy. Uczciwy zleceniodawca płaci Tobie, a nie odwrotnie."
+ },
+ {
+  "pattern": "refundable deposit",
+  "reason": "Prośba o wpłatę przed rozpoczęciem pracy. Uczciwy zleceniodawca płaci Tobie, a nie odwrotnie."
+ },
+ {
+  "pattern": "pay to join",
+  "reason": "Prośba o wpłatę przed rozpoczęciem pracy. Uczciwy zleceniodawca płaci Tobie, a nie odwrotnie."
+ },
+ {
+  "pattern": "pay to apply",
+  "reason": "Prośba o wpłatę przed rozpoczęciem pracy. Uczciwy zleceniodawca płaci Tobie, a nie odwrotnie."
+ },
+ {
+  "pattern": "lajkowanie filmów",
+  "reason": "Schemat „zadań za lajki”: najpierw drobne wypłaty dla zaufania, potem prośby o coraz większe wpłaty. Przed takimi ofertami ostrzega CERT Orange Polska."
+ },
+ {
+  "pattern": "polubienia filmów",
+  "reason": "Schemat „zadań za lajki”: najpierw drobne wypłaty dla zaufania, potem prośby o coraz większe wpłaty. Przed takimi ofertami ostrzega CERT Orange Polska."
+ },
+ {
+  "pattern": "polub filmy",
+  "reason": "Schemat „zadań za lajki”: najpierw drobne wypłaty dla zaufania, potem prośby o coraz większe wpłaty. Przed takimi ofertami ostrzega CERT Orange Polska."
+ },
+ {
+  "pattern": "lajki na youtube",
+  "reason": "Schemat „zadań za lajki”: najpierw drobne wypłaty dla zaufania, potem prośby o coraz większe wpłaty. Przed takimi ofertami ostrzega CERT Orange Polska."
+ },
+ {
+  "pattern": "lajkowanie na tiktoku",
+  "reason": "Schemat „zadań za lajki”: najpierw drobne wypłaty dla zaufania, potem prośby o coraz większe wpłaty. Przed takimi ofertami ostrzega CERT Orange Polska."
+ },
+ {
+  "pattern": "polubienia na tiktoku",
+  "reason": "Schemat „zadań za lajki”: najpierw drobne wypłaty dla zaufania, potem prośby o coraz większe wpłaty. Przed takimi ofertami ostrzega CERT Orange Polska."
+ },
+ {
+  "pattern": "oceny hoteli za pieniądze",
+  "reason": "Schemat „zadań za lajki”: najpierw drobne wypłaty dla zaufania, potem prośby o coraz większe wpłaty. Przed takimi ofertami ostrzega CERT Orange Polska."
+ },
+ {
+  "pattern": "polubienia aukcji",
+  "reason": "Schemat „zadań za lajki”: najpierw drobne wypłaty dla zaufania, potem prośby o coraz większe wpłaty. Przed takimi ofertami ostrzega CERT Orange Polska."
+ },
+ {
+  "pattern": "optymalizacja produktów",
+  "reason": "Schemat „zadań za lajki”: najpierw drobne wypłaty dla zaufania, potem prośby o coraz większe wpłaty. Przed takimi ofertami ostrzega CERT Orange Polska."
+ },
+ {
+  "pattern": "like youtube videos",
+  "reason": "Schemat „zadań za lajki”: najpierw drobne wypłaty dla zaufania, potem prośby o coraz większe wpłaty. Przed takimi ofertami ostrzega CERT Orange Polska."
+ },
+ {
+  "pattern": "liking youtube videos",
+  "reason": "Schemat „zadań za lajki”: najpierw drobne wypłaty dla zaufania, potem prośby o coraz większe wpłaty. Przed takimi ofertami ostrzega CERT Orange Polska."
+ },
+ {
+  "pattern": "like and subscribe job",
+  "reason": "Schemat „zadań za lajki”: najpierw drobne wypłaty dla zaufania, potem prośby o coraz większe wpłaty. Przed takimi ofertami ostrzega CERT Orange Polska."
+ },
+ {
+  "pattern": "like tiktok videos",
+  "reason": "Schemat „zadań za lajki”: najpierw drobne wypłaty dla zaufania, potem prośby o coraz większe wpłaty. Przed takimi ofertami ostrzega CERT Orange Polska."
+ },
+ {
+  "pattern": "product optimization task",
+  "reason": "Schemat „zadań za lajki”: najpierw drobne wypłaty dla zaufania, potem prośby o coraz większe wpłaty. Przed takimi ofertami ostrzega CERT Orange Polska."
+ },
+ {
+  "pattern": "app optimization task",
+  "reason": "Schemat „zadań za lajki”: najpierw drobne wypłaty dla zaufania, potem prośby o coraz większe wpłaty. Przed takimi ofertami ostrzega CERT Orange Polska."
+ },
+ {
+  "pattern": "hotel rating job",
+  "reason": "Schemat „zadań za lajki”: najpierw drobne wypłaty dla zaufania, potem prośby o coraz większe wpłaty. Przed takimi ofertami ostrzega CERT Orange Polska."
+ },
+ {
+  "pattern": "merchant task",
+  "reason": "Schemat „zadań za lajki”: najpierw drobne wypłaty dla zaufania, potem prośby o coraz większe wpłaty. Przed takimi ofertami ostrzega CERT Orange Polska."
+ },
+ {
+  "pattern": "prepaid task",
+  "reason": "Schemat „zadań za lajki”: najpierw drobne wypłaty dla zaufania, potem prośby o coraz większe wpłaty. Przed takimi ofertami ostrzega CERT Orange Polska."
+ },
+ {
+  "pattern": "napisz na telegram",
+  "reason": "Przeniesienie rozmowy na prywatny komunikator to częsty pierwszy krok oszustwa. Pisz tylko przez serwis, na którym jest oferta."
+ },
+ {
+  "pattern": "kontakt przez telegram",
+  "reason": "Przeniesienie rozmowy na prywatny komunikator to częsty pierwszy krok oszustwa. Pisz tylko przez serwis, na którym jest oferta."
+ },
+ {
+  "pattern": "kontakt na telegramie",
+  "reason": "Przeniesienie rozmowy na prywatny komunikator to częsty pierwszy krok oszustwa. Pisz tylko przez serwis, na którym jest oferta."
+ },
+ {
+  "pattern": "t.me/",
+  "reason": "Przeniesienie rozmowy na prywatny komunikator to częsty pierwszy krok oszustwa. Pisz tylko przez serwis, na którym jest oferta."
+ },
+ {
+  "pattern": "napisz na whatsapp",
+  "reason": "Przeniesienie rozmowy na prywatny komunikator to częsty pierwszy krok oszustwa. Pisz tylko przez serwis, na którym jest oferta."
+ },
+ {
+  "pattern": "kontakt przez whatsapp",
+  "reason": "Przeniesienie rozmowy na prywatny komunikator to częsty pierwszy krok oszustwa. Pisz tylko przez serwis, na którym jest oferta."
+ },
+ {
+  "pattern": "wa.me/",
+  "reason": "Przeniesienie rozmowy na prywatny komunikator to częsty pierwszy krok oszustwa. Pisz tylko przez serwis, na którym jest oferta."
+ },
+ {
+  "pattern": "contact us on telegram",
+  "reason": "Przeniesienie rozmowy na prywatny komunikator to częsty pierwszy krok oszustwa. Pisz tylko przez serwis, na którym jest oferta."
+ },
+ {
+  "pattern": "message me on telegram",
+  "reason": "Przeniesienie rozmowy na prywatny komunikator to częsty pierwszy krok oszustwa. Pisz tylko przez serwis, na którym jest oferta."
+ },
+ {
+  "pattern": "telegram only",
+  "reason": "Przeniesienie rozmowy na prywatny komunikator to częsty pierwszy krok oszustwa. Pisz tylko przez serwis, na którym jest oferta."
+ },
+ {
+  "pattern": "add me on telegram",
+  "reason": "Przeniesienie rozmowy na prywatny komunikator to częsty pierwszy krok oszustwa. Pisz tylko przez serwis, na którym jest oferta."
+ },
+ {
+  "pattern": "contact us on whatsapp",
+  "reason": "Przeniesienie rozmowy na prywatny komunikator to częsty pierwszy krok oszustwa. Pisz tylko przez serwis, na którym jest oferta."
+ },
+ {
+  "pattern": "message me on whatsapp",
+  "reason": "Przeniesienie rozmowy na prywatny komunikator to częsty pierwszy krok oszustwa. Pisz tylko przez serwis, na którym jest oferta."
+ },
+ {
+  "pattern": "whatsapp only",
+  "reason": "Przeniesienie rozmowy na prywatny komunikator to częsty pierwszy krok oszustwa. Pisz tylko przez serwis, na którym jest oferta."
+ },
+ {
+  "pattern": "odbieranie i wysyłanie paczek",
+  "reason": "Odbieranie i przesyłanie cudzych paczek: często to towar kupiony kradzionymi kartami. Możesz odpowiadać przed prawem."
+ },
+ {
+  "pattern": "przepakowywanie paczek w domu",
+  "reason": "Odbieranie i przesyłanie cudzych paczek: często to towar kupiony kradzionymi kartami. Możesz odpowiadać przed prawem."
+ },
+ {
+  "pattern": "przesyłanie paczek z domu",
+  "reason": "Odbieranie i przesyłanie cudzych paczek: często to towar kupiony kradzionymi kartami. Możesz odpowiadać przed prawem."
+ },
+ {
+  "pattern": "kontrola paczek w domu",
+  "reason": "Odbieranie i przesyłanie cudzych paczek: często to towar kupiony kradzionymi kartami. Możesz odpowiadać przed prawem."
+ },
+ {
+  "pattern": "reshipping",
+  "reason": "Odbieranie i przesyłanie cudzych paczek: często to towar kupiony kradzionymi kartami. Możesz odpowiadać przed prawem."
+ },
+ {
+  "pattern": "parcel forwarding job",
+  "reason": "Odbieranie i przesyłanie cudzych paczek: często to towar kupiony kradzionymi kartami. Możesz odpowiadać przed prawem."
+ },
+ {
+  "pattern": "package forwarding job",
+  "reason": "Odbieranie i przesyłanie cudzych paczek: często to towar kupiony kradzionymi kartami. Możesz odpowiadać przed prawem."
+ },
+ {
+  "pattern": "repackaging from home",
+  "reason": "Odbieranie i przesyłanie cudzych paczek: często to towar kupiony kradzionymi kartami. Możesz odpowiadać przed prawem."
+ },
+ {
+  "pattern": "package inspector at home",
+  "reason": "Odbieranie i przesyłanie cudzych paczek: często to towar kupiony kradzionymi kartami. Możesz odpowiadać przed prawem."
+ },
+ {
+  "pattern": "przelewy na twoje konto",
+  "reason": "Przyjmowanie cudzych pieniędzy na swoje konto to pranie pieniędzy. Grozi za to odpowiedzialność karna."
+ },
+ {
+  "pattern": "udostępnij konto bankowe",
+  "reason": "Przyjmowanie cudzych pieniędzy na swoje konto to pranie pieniędzy. Grozi za to odpowiedzialność karna."
+ },
+ {
+  "pattern": "wynajem konta bankowego",
+  "reason": "Przyjmowanie cudzych pieniędzy na swoje konto to pranie pieniędzy. Grozi za to odpowiedzialność karna."
+ },
+ {
+  "pattern": "wynajmę konto bankowe",
+  "reason": "Przyjmowanie cudzych pieniędzy na swoje konto to pranie pieniędzy. Grozi za to odpowiedzialność karna."
+ },
+ {
+  "pattern": "kupię konto bankowe",
+  "reason": "Przyjmowanie cudzych pieniędzy na swoje konto to pranie pieniędzy. Grozi za to odpowiedzialność karna."
+ },
+ {
+  "pattern": "założenie konta bankowego na zlecenie",
+  "reason": "Przyjmowanie cudzych pieniędzy na swoje konto to pranie pieniędzy. Grozi za to odpowiedzialność karna."
+ },
+ {
+  "pattern": "prowizja od przelewu",
+  "reason": "Przyjmowanie cudzych pieniędzy na swoje konto to pranie pieniędzy. Grozi za to odpowiedzialność karna."
+ },
+ {
+  "pattern": "use your bank account",
+  "reason": "Przyjmowanie cudzych pieniędzy na swoje konto to pranie pieniędzy. Grozi za to odpowiedzialność karna."
+ },
+ {
+  "pattern": "rent your bank account",
+  "reason": "Przyjmowanie cudzych pieniędzy na swoje konto to pranie pieniędzy. Grozi za to odpowiedzialność karna."
+ },
+ {
+  "pattern": "receive payments on our behalf",
+  "reason": "Przyjmowanie cudzych pieniędzy na swoje konto to pranie pieniędzy. Grozi za to odpowiedzialność karna."
+ },
+ {
+  "pattern": "payment processing agent",
+  "reason": "Przyjmowanie cudzych pieniędzy na swoje konto to pranie pieniędzy. Grozi za to odpowiedzialność karna."
+ },
+ {
+  "pattern": "money transfer agent",
+  "reason": "Przyjmowanie cudzych pieniędzy na swoje konto to pranie pieniędzy. Grozi za to odpowiedzialność karna."
+ },
+ {
+  "pattern": "weryfikacja konta za pieniądze",
+  "reason": "Sprzedaż lub wynajem konta albo swojej tożsamości. Ktoś może wziąć na Ciebie kredyt, a serwis zablokuje konto."
+ },
+ {
+  "pattern": "sprzedaj konto",
+  "reason": "Sprzedaż lub wynajem konta albo swojej tożsamości. Ktoś może wziąć na Ciebie kredyt, a serwis zablokuje konto."
+ },
+ {
+  "pattern": "wynajmę konto",
+  "reason": "Sprzedaż lub wynajem konta albo swojej tożsamości. Ktoś może wziąć na Ciebie kredyt, a serwis zablokuje konto."
+ },
+ {
+  "pattern": "kupię konto prolific",
+  "reason": "Sprzedaż lub wynajem konta albo swojej tożsamości. Ktoś może wziąć na Ciebie kredyt, a serwis zablokuje konto."
+ },
+ {
+  "pattern": "kupię konto outlier",
+  "reason": "Sprzedaż lub wynajem konta albo swojej tożsamości. Ktoś może wziąć na Ciebie kredyt, a serwis zablokuje konto."
+ },
+ {
+  "pattern": "kupię konto upwork",
+  "reason": "Sprzedaż lub wynajem konta albo swojej tożsamości. Ktoś może wziąć na Ciebie kredyt, a serwis zablokuje konto."
+ },
+ {
+  "pattern": "zdjęcie dowodu osobistego",
+  "reason": "Sprzedaż lub wynajem konta albo swojej tożsamości. Ktoś może wziąć na Ciebie kredyt, a serwis zablokuje konto."
+ },
+ {
+  "pattern": "selfie z dowodem",
+  "reason": "Sprzedaż lub wynajem konta albo swojej tożsamości. Ktoś może wziąć na Ciebie kredyt, a serwis zablokuje konto."
+ },
+ {
+  "pattern": "skan dowodu osobistego",
+  "reason": "Sprzedaż lub wynajem konta albo swojej tożsamości. Ktoś może wziąć na Ciebie kredyt, a serwis zablokuje konto."
+ },
+ {
+  "pattern": "kyc for sale",
+  "reason": "Sprzedaż lub wynajem konta albo swojej tożsamości. Ktoś może wziąć na Ciebie kredyt, a serwis zablokuje konto."
+ },
+ {
+  "pattern": "kyc verification job",
+  "reason": "Sprzedaż lub wynajem konta albo swojej tożsamości. Ktoś może wziąć na Ciebie kredyt, a serwis zablokuje konto."
+ },
+ {
+  "pattern": "sell your account",
+  "reason": "Sprzedaż lub wynajem konta albo swojej tożsamości. Ktoś może wziąć na Ciebie kredyt, a serwis zablokuje konto."
+ },
+ {
+  "pattern": "rent your account",
+  "reason": "Sprzedaż lub wynajem konta albo swojej tożsamości. Ktoś może wziąć na Ciebie kredyt, a serwis zablokuje konto."
+ },
+ {
+  "pattern": "account rental",
+  "reason": "Sprzedaż lub wynajem konta albo swojej tożsamości. Ktoś może wziąć na Ciebie kredyt, a serwis zablokuje konto."
+ },
+ {
+  "pattern": "verified account for sale",
+  "reason": "Sprzedaż lub wynajem konta albo swojej tożsamości. Ktoś może wziąć na Ciebie kredyt, a serwis zablokuje konto."
+ },
+ {
+  "pattern": "buy prolific account",
+  "reason": "Sprzedaż lub wynajem konta albo swojej tożsamości. Ktoś może wziąć na Ciebie kredyt, a serwis zablokuje konto."
+ },
+ {
+  "pattern": "buy outlier account",
+  "reason": "Sprzedaż lub wynajem konta albo swojej tożsamości. Ktoś może wziąć na Ciebie kredyt, a serwis zablokuje konto."
+ },
+ {
+  "pattern": "selfie with id card",
+  "reason": "Sprzedaż lub wynajem konta albo swojej tożsamości. Ktoś może wziąć na Ciebie kredyt, a serwis zablokuje konto."
+ },
+ {
+  "pattern": "wpłata w usdt",
+  "reason": "Praca, w której trzeba wpłacić kryptowaluty, to prawie zawsze oszustwo. Wpłaconych środków nie da się cofnąć."
+ },
+ {
+  "pattern": "doładuj usdt",
+  "reason": "Praca, w której trzeba wpłacić kryptowaluty, to prawie zawsze oszustwo. Wpłaconych środków nie da się cofnąć."
+ },
+ {
+  "pattern": "portfel krypto",
+  "reason": "Praca, w której trzeba wpłacić kryptowaluty, to prawie zawsze oszustwo. Wpłaconych środków nie da się cofnąć."
+ },
+ {
+  "pattern": "depozyt krypto",
+  "reason": "Praca, w której trzeba wpłacić kryptowaluty, to prawie zawsze oszustwo. Wpłaconych środków nie da się cofnąć."
+ },
+ {
+  "pattern": "wpłata kryptowalut",
+  "reason": "Praca, w której trzeba wpłacić kryptowaluty, to prawie zawsze oszustwo. Wpłaconych środków nie da się cofnąć."
+ },
+ {
+  "pattern": "zadania usdt",
+  "reason": "Praca, w której trzeba wpłacić kryptowaluty, to prawie zawsze oszustwo. Wpłaconych środków nie da się cofnąć."
+ },
+ {
+  "pattern": "usdt deposit",
+  "reason": "Praca, w której trzeba wpłacić kryptowaluty, to prawie zawsze oszustwo. Wpłaconych środków nie da się cofnąć."
+ },
+ {
+  "pattern": "deposit usdt",
+  "reason": "Praca, w której trzeba wpłacić kryptowaluty, to prawie zawsze oszustwo. Wpłaconych środków nie da się cofnąć."
+ },
+ {
+  "pattern": "crypto deposit",
+  "reason": "Praca, w której trzeba wpłacić kryptowaluty, to prawie zawsze oszustwo. Wpłaconych środków nie da się cofnąć."
+ },
+ {
+  "pattern": "recharge your account",
+  "reason": "Praca, w której trzeba wpłacić kryptowaluty, to prawie zawsze oszustwo. Wpłaconych środków nie da się cofnąć."
+ },
+ {
+  "pattern": "top up your account to continue",
+  "reason": "Praca, w której trzeba wpłacić kryptowaluty, to prawie zawsze oszustwo. Wpłaconych środków nie da się cofnąć."
+ },
+ {
+  "pattern": "crypto tasks",
+  "reason": "Praca, w której trzeba wpłacić kryptowaluty, to prawie zawsze oszustwo. Wpłaconych środków nie da się cofnąć."
+ },
+ {
+  "pattern": "airdrop",
+  "reason": "Praca, w której trzeba wpłacić kryptowaluty, to prawie zawsze oszustwo. Wpłaconych środków nie da się cofnąć."
+ },
+ {
+  "pattern": "kod blik",
+  "reason": "Nikt uczciwy nie prosi o kod BLIK. Podanie kodu to oddanie pieniędzy."
+ },
+ {
+  "pattern": "kodu blik",
+  "reason": "Nikt uczciwy nie prosi o kod BLIK. Podanie kodu to oddanie pieniędzy."
+ },
+ {
+  "pattern": "kody blik",
+  "reason": "Nikt uczciwy nie prosi o kod BLIK. Podanie kodu to oddanie pieniędzy."
+ },
+ {
+  "pattern": "kodem blik",
+  "reason": "Nikt uczciwy nie prosi o kod BLIK. Podanie kodu to oddanie pieniędzy."
+ },
+ {
+  "pattern": "blikiem",
+  "reason": "Nikt uczciwy nie prosi o kod BLIK. Podanie kodu to oddanie pieniędzy."
+ },
+ {
+  "pattern": "blik code",
+  "reason": "Nikt uczciwy nie prosi o kod BLIK. Podanie kodu to oddanie pieniędzy."
+ },
+ {
+  "pattern": "login do banku",
+  "reason": "Prośba o dane do banku, karty lub o kod z SMS-a. Do wypłaty wystarczy numer konta albo adres PayPal."
+ },
+ {
+  "pattern": "hasło do banku",
+  "reason": "Prośba o dane do banku, karty lub o kod z SMS-a. Do wypłaty wystarczy numer konta albo adres PayPal."
+ },
+ {
+  "pattern": "numer karty i cvv",
+  "reason": "Prośba o dane do banku, karty lub o kod z SMS-a. Do wypłaty wystarczy numer konta albo adres PayPal."
+ },
+ {
+  "pattern": "kod z sms",
+  "reason": "Prośba o dane do banku, karty lub o kod z SMS-a. Do wypłaty wystarczy numer konta albo adres PayPal."
+ },
+ {
+  "pattern": "przelew weryfikacyjny",
+  "reason": "Prośba o dane do banku, karty lub o kod z SMS-a. Do wypłaty wystarczy numer konta albo adres PayPal."
+ },
+ {
+  "pattern": "link do odebrania środków",
+  "reason": "Prośba o dane do banku, karty lub o kod z SMS-a. Do wypłaty wystarczy numer konta albo adres PayPal."
+ },
+ {
+  "pattern": "bank login",
+  "reason": "Prośba o dane do banku, karty lub o kod z SMS-a. Do wypłaty wystarczy numer konta albo adres PayPal."
+ },
+ {
+  "pattern": "card number and cvv",
+  "reason": "Prośba o dane do banku, karty lub o kod z SMS-a. Do wypłaty wystarczy numer konta albo adres PayPal."
+ },
+ {
+  "pattern": "sms code",
+  "reason": "Prośba o dane do banku, karty lub o kod z SMS-a. Do wypłaty wystarczy numer konta albo adres PayPal."
+ },
+ {
+  "pattern": "verification transfer",
+  "reason": "Prośba o dane do banku, karty lub o kod z SMS-a. Do wypłaty wystarczy numer konta albo adres PayPal."
+ },
+ {
+  "pattern": "anydesk",
+  "reason": "Prośba o zdalny dostęp do komputera. Obca osoba może wtedy przejąć Twoje konta i pieniądze."
+ },
+ {
+  "pattern": "teamviewer",
+  "reason": "Prośba o zdalny dostęp do komputera. Obca osoba może wtedy przejąć Twoje konta i pieniądze."
+ },
+ {
+  "pattern": "quicksupport",
+  "reason": "Prośba o zdalny dostęp do komputera. Obca osoba może wtedy przejąć Twoje konta i pieniądze."
+ },
+ {
+  "pattern": "rustdesk",
+  "reason": "Prośba o zdalny dostęp do komputera. Obca osoba może wtedy przejąć Twoje konta i pieniądze."
+ },
+ {
+  "pattern": "pulpit zdalny dla rekrutera",
+  "reason": "Prośba o zdalny dostęp do komputera. Obca osoba może wtedy przejąć Twoje konta i pieniądze."
+ },
+ {
+  "pattern": "marketing sieciowy",
+  "reason": "Piramida lub sprzedaż wielopoziomowa: zarabia się na wciąganiu nowych osób, a nie na pracy."
+ },
+ {
+  "pattern": "marketing wielopoziomowy",
+  "reason": "Piramida lub sprzedaż wielopoziomowa: zarabia się na wciąganiu nowych osób, a nie na pracy."
+ },
+ {
+  "pattern": "zbuduj swoją strukturę",
+  "reason": "Piramida lub sprzedaż wielopoziomowa: zarabia się na wciąganiu nowych osób, a nie na pracy."
+ },
+ {
+  "pattern": "zbuduj swój zespół sprzedaży",
+  "reason": "Piramida lub sprzedaż wielopoziomowa: zarabia się na wciąganiu nowych osób, a nie na pracy."
+ },
+ {
+  "pattern": "dołącz do mojego zespołu",
+  "reason": "Piramida lub sprzedaż wielopoziomowa: zarabia się na wciąganiu nowych osób, a nie na pracy."
+ },
+ {
+  "pattern": "network marketing",
+  "reason": "Piramida lub sprzedaż wielopoziomowa: zarabia się na wciąganiu nowych osób, a nie na pracy."
+ },
+ {
+  "pattern": "multi-level marketing",
+  "reason": "Piramida lub sprzedaż wielopoziomowa: zarabia się na wciąganiu nowych osób, a nie na pracy."
+ },
+ {
+  "pattern": "build your downline",
+  "reason": "Piramida lub sprzedaż wielopoziomowa: zarabia się na wciąganiu nowych osób, a nie na pracy."
+ },
+ {
+  "pattern": "be your own boss",
+  "reason": "Piramida lub sprzedaż wielopoziomowa: zarabia się na wciąganiu nowych osób, a nie na pracy."
+ },
+ {
+  "pattern": "financial freedom",
+  "reason": "Piramida lub sprzedaż wielopoziomowa: zarabia się na wciąganiu nowych osób, a nie na pracy."
+ },
+ {
+  "pattern": "gwarantowany zarobek",
+  "reason": "Obietnica dużych zarobków bez pracy i umiejętności. Tak zaczyna się większość oszustw."
+ },
+ {
+  "pattern": "szybkie pieniądze",
+  "reason": "Obietnica dużych zarobków bez pracy i umiejętności. Tak zaczyna się większość oszustw."
+ },
+ {
+  "pattern": "łatwe pieniądze",
+  "reason": "Obietnica dużych zarobków bez pracy i umiejętności. Tak zaczyna się większość oszustw."
+ },
+ {
+  "pattern": "bez wysiłku",
+  "reason": "Obietnica dużych zarobków bez pracy i umiejętności. Tak zaczyna się większość oszustw."
+ },
+ {
+  "pattern": "zarobek bez pracy",
+  "reason": "Obietnica dużych zarobków bez pracy i umiejętności. Tak zaczyna się większość oszustw."
+ },
+ {
+  "pattern": "guaranteed income",
+  "reason": "Obietnica dużych zarobków bez pracy i umiejętności. Tak zaczyna się większość oszustw."
+ },
+ {
+  "pattern": "easy money",
+  "reason": "Obietnica dużych zarobków bez pracy i umiejętności. Tak zaczyna się większość oszustw."
+ },
+ {
+  "pattern": "get rich quick",
+  "reason": "Obietnica dużych zarobków bez pracy i umiejętności. Tak zaczyna się większość oszustw."
+ },
+ {
+  "pattern": "no skills needed high pay",
+  "reason": "Obietnica dużych zarobków bez pracy i umiejętności. Tak zaczyna się większość oszustw."
+ },
+ {
+  "pattern": "earn $500 a day",
+  "reason": "Obietnica dużych zarobków bez pracy i umiejętności. Tak zaczyna się większość oszustw."
+ },
+ {
+  "pattern": "earn $1000 a day",
+  "reason": "Obietnica dużych zarobków bez pracy i umiejętności. Tak zaczyna się większość oszustw."
+ },
+ {
+  "pattern": "sygnały forex",
+  "reason": "„Inwestycja” udająca pracę. Wpłacone pieniądze zwykle przepadają."
+ },
+ {
+  "pattern": "platforma inwestycyjna",
+  "reason": "„Inwestycja” udająca pracę. Wpłacone pieniądze zwykle przepadają."
+ },
+ {
+  "pattern": "zainwestuj i zarabiaj",
+  "reason": "„Inwestycja” udająca pracę. Wpłacone pieniądze zwykle przepadają."
+ },
+ {
+  "pattern": "inwestycja od 1000 zł",
+  "reason": "„Inwestycja” udająca pracę. Wpłacone pieniądze zwykle przepadają."
+ },
+ {
+  "pattern": "robot inwestycyjny",
+  "reason": "„Inwestycja” udająca pracę. Wpłacone pieniądze zwykle przepadają."
+ },
+ {
+  "pattern": "forex signals",
+  "reason": "„Inwestycja” udająca pracę. Wpłacone pieniądze zwykle przepadają."
+ },
+ {
+  "pattern": "trading signals",
+  "reason": "„Inwestycja” udająca pracę. Wpłacone pieniądze zwykle przepadają."
+ },
+ {
+  "pattern": "investment platform",
+  "reason": "„Inwestycja” udająca pracę. Wpłacone pieniądze zwykle przepadają."
+ },
+ {
+  "pattern": "copy trading",
+  "reason": "„Inwestycja” udająca pracę. Wpłacone pieniądze zwykle przepadają."
+ },
+ {
+  "pattern": "binary options",
+  "reason": "„Inwestycja” udająca pracę. Wpłacone pieniądze zwykle przepadają."
+ },
+ {
+  "pattern": "ai trading bot",
+  "reason": "„Inwestycja” udająca pracę. Wpłacone pieniądze zwykle przepadają."
+ },
+ {
+  "pattern": "zakłady bukmacherskie",
+  "reason": "Hazard lub zakłady: to nie jest praca, a pieniądze łatwo stracić."
+ },
+ {
+  "pattern": "matched betting",
+  "reason": "Hazard lub zakłady: to nie jest praca, a pieniądze łatwo stracić."
+ },
+ {
+  "pattern": "kasyno online",
+  "reason": "Hazard lub zakłady: to nie jest praca, a pieniądze łatwo stracić."
+ },
+ {
+  "pattern": "typy bukmacherskie",
+  "reason": "Hazard lub zakłady: to nie jest praca, a pieniądze łatwo stracić."
+ },
+ {
+  "pattern": "online casino",
+  "reason": "Hazard lub zakłady: to nie jest praca, a pieniądze łatwo stracić."
+ },
+ {
+  "pattern": "sports betting",
+  "reason": "Hazard lub zakłady: to nie jest praca, a pieniądze łatwo stracić."
+ },
+ {
+  "pattern": "betting tips",
+  "reason": "Hazard lub zakłady: to nie jest praca, a pieniądze łatwo stracić."
+ },
+ {
+  "pattern": "składanie długopisów",
+  "reason": "Chałupnictwo z wpłatą za materiały lub próbki to stare i nadal popularne oszustwo."
+ },
+ {
+  "pattern": "skręcanie długopisów",
+  "reason": "Chałupnictwo z wpłatą za materiały lub próbki to stare i nadal popularne oszustwo."
+ },
+ {
+  "pattern": "praca chałupnicza",
+  "reason": "Chałupnictwo z wpłatą za materiały lub próbki to stare i nadal popularne oszustwo."
+ },
+ {
+  "pattern": "adresowanie kopert",
+  "reason": "Chałupnictwo z wpłatą za materiały lub próbki to stare i nadal popularne oszustwo."
+ },
+ {
+  "pattern": "klejenie kopert",
+  "reason": "Chałupnictwo z wpłatą za materiały lub próbki to stare i nadal popularne oszustwo."
+ },
+ {
+  "pattern": "assemble pens at home",
+  "reason": "Chałupnictwo z wpłatą za materiały lub próbki to stare i nadal popularne oszustwo."
+ },
+ {
+  "pattern": "envelope stuffing",
+  "reason": "Chałupnictwo z wpłatą za materiały lub próbki to stare i nadal popularne oszustwo."
+ },
+ {
+  "pattern": "assemble products at home",
+  "reason": "Chałupnictwo z wpłatą za materiały lub próbki to stare i nadal popularne oszustwo."
+ },
+ {
+  "pattern": "przepisywanie captcha",
+  "reason": "Podejrzane przepisywanie danych: praca nic nie wymaga, a potem pojawia się opłata lub kara umowna."
+ },
+ {
+  "pattern": "kara umowna za błędy",
+  "reason": "Podejrzane przepisywanie danych: praca nic nie wymaga, a potem pojawia się opłata lub kara umowna."
+ },
+ {
+  "pattern": "captcha typing",
+  "reason": "Podejrzane przepisywanie danych: praca nic nie wymaga, a potem pojawia się opłata lub kara umowna."
+ },
+ {
+  "pattern": "captcha solving job",
+  "reason": "Podejrzane przepisywanie danych: praca nic nie wymaga, a potem pojawia się opłata lub kara umowna."
+ },
+ {
+  "pattern": "copy paste job",
+  "reason": "Podejrzane przepisywanie danych: praca nic nie wymaga, a potem pojawia się opłata lub kara umowna."
+ },
+ {
+  "pattern": "ad posting job",
+  "reason": "Podejrzane przepisywanie danych: praca nic nie wymaga, a potem pojawia się opłata lub kara umowna."
+ },
+ {
+  "pattern": "pisanie opinii za pieniądze",
+  "reason": "Fałszywe opinie są zakazane, a serwisy blokują za nie konta."
+ },
+ {
+  "pattern": "opinie google na zlecenie",
+  "reason": "Fałszywe opinie są zakazane, a serwisy blokują za nie konta."
+ },
+ {
+  "pattern": "wystaw 5 gwiazdek",
+  "reason": "Fałszywe opinie są zakazane, a serwisy blokują za nie konta."
+ },
+ {
+  "pattern": "pozytywne opinie za opłatą",
+  "reason": "Fałszywe opinie są zakazane, a serwisy blokują za nie konta."
+ },
+ {
+  "pattern": "paid google reviews",
+  "reason": "Fałszywe opinie są zakazane, a serwisy blokują za nie konta."
+ },
+ {
+  "pattern": "fake reviews",
+  "reason": "Fałszywe opinie są zakazane, a serwisy blokują za nie konta."
+ },
+ {
+  "pattern": "write 5 star reviews",
+  "reason": "Fałszywe opinie są zakazane, a serwisy blokują za nie konta."
+ },
+ {
+  "pattern": "amazon review for refund",
+  "reason": "Fałszywe opinie są zakazane, a serwisy blokują za nie konta."
+ },
+ {
+  "pattern": "refund after review",
+  "reason": "Fałszywe opinie są zakazane, a serwisy blokują za nie konta."
+ },
+ {
+  "pattern": "kup karty podarunkowe",
+  "reason": "Fałszywy czek lub karty podarunkowe: prosi się o zakup z własnych pieniędzy, których potem nikt nie oddaje."
+ },
+ {
+  "pattern": "kody z kart podarunkowych",
+  "reason": "Fałszywy czek lub karty podarunkowe: prosi się o zakup z własnych pieniędzy, których potem nikt nie oddaje."
+ },
+ {
+  "pattern": "cashier's check",
+  "reason": "Fałszywy czek lub karty podarunkowe: prosi się o zakup z własnych pieniędzy, których potem nikt nie oddaje."
+ },
+ {
+  "pattern": "deposit the check",
+  "reason": "Fałszywy czek lub karty podarunkowe: prosi się o zakup z własnych pieniędzy, których potem nikt nie oddaje."
+ },
+ {
+  "pattern": "buy gift cards",
+  "reason": "Fałszywy czek lub karty podarunkowe: prosi się o zakup z własnych pieniędzy, których potem nikt nie oddaje."
+ },
+ {
+  "pattern": "western union",
+  "reason": "Fałszywy czek lub karty podarunkowe: prosi się o zakup z własnych pieniędzy, których potem nikt nie oddaje."
+ },
+ {
+  "pattern": "moneygram",
+  "reason": "Fałszywy czek lub karty podarunkowe: prosi się o zakup z własnych pieniędzy, których potem nikt nie oddaje."
+ },
+ {
+  "pattern": "praca magisterska na zlecenie",
+  "reason": "Pisanie prac zaliczeniowych za kogoś. To nieuczciwe i może być niezgodne z prawem. Korekta cudzego tekstu jest w porządku."
+ },
+ {
+  "pattern": "praca licencjacka na zlecenie",
+  "reason": "Pisanie prac zaliczeniowych za kogoś. To nieuczciwe i może być niezgodne z prawem. Korekta cudzego tekstu jest w porządku."
+ },
+ {
+  "pattern": "napisanie pracy magisterskiej",
+  "reason": "Pisanie prac zaliczeniowych za kogoś. To nieuczciwe i może być niezgodne z prawem. Korekta cudzego tekstu jest w porządku."
+ },
+ {
+  "pattern": "napisanie pracy licencjackiej",
+  "reason": "Pisanie prac zaliczeniowych za kogoś. To nieuczciwe i może być niezgodne z prawem. Korekta cudzego tekstu jest w porządku."
+ },
+ {
+  "pattern": "napisanie pracy dyplomowej",
+  "reason": "Pisanie prac zaliczeniowych za kogoś. To nieuczciwe i może być niezgodne z prawem. Korekta cudzego tekstu jest w porządku."
+ },
+ {
+  "pattern": "pisanie prac magisterskich",
+  "reason": "Pisanie prac zaliczeniowych za kogoś. To nieuczciwe i może być niezgodne z prawem. Korekta cudzego tekstu jest w porządku."
+ },
+ {
+  "pattern": "pisanie prac licencjackich",
+  "reason": "Pisanie prac zaliczeniowych za kogoś. To nieuczciwe i może być niezgodne z prawem. Korekta cudzego tekstu jest w porządku."
+ },
+ {
+  "pattern": "pisanie prac zaliczeniowych",
+  "reason": "Pisanie prac zaliczeniowych za kogoś. To nieuczciwe i może być niezgodne z prawem. Korekta cudzego tekstu jest w porządku."
+ },
+ {
+  "pattern": "write my thesis",
+  "reason": "Pisanie prac zaliczeniowych za kogoś. To nieuczciwe i może być niezgodne z prawem. Korekta cudzego tekstu jest w porządku."
+ },
+ {
+  "pattern": "write my essay",
+  "reason": "Pisanie prac zaliczeniowych za kogoś. To nieuczciwe i może być niezgodne z prawem. Korekta cudzego tekstu jest w porządku."
+ },
+ {
+  "pattern": "essay writing service",
+  "reason": "Pisanie prac zaliczeniowych za kogoś. To nieuczciwe i może być niezgodne z prawem. Korekta cudzego tekstu jest w porządku."
+ },
+ {
+  "pattern": "dissertation writing service",
+  "reason": "Pisanie prac zaliczeniowych za kogoś. To nieuczciwe i może być niezgodne z prawem. Korekta cudzego tekstu jest w porządku."
+ },
+ {
+  "pattern": "take my online class",
+  "reason": "Pisanie prac zaliczeniowych za kogoś. To nieuczciwe i może być niezgodne z prawem. Korekta cudzego tekstu jest w porządku."
+ },
+ {
+  "pattern": "do my homework",
+  "reason": "Pisanie prac zaliczeniowych za kogoś. To nieuczciwe i może być niezgodne z prawem. Korekta cudzego tekstu jest w porządku."
+ },
+ {
+  "pattern": "onlyfans",
+  "reason": "Treści dla dorosłych: takich ofert nie chcesz widzieć na liście."
+ },
+ {
+  "pattern": "sekskamerki",
+  "reason": "Treści dla dorosłych: takich ofert nie chcesz widzieć na liście."
+ },
+ {
+  "pattern": "praca na kamerkach",
+  "reason": "Treści dla dorosłych: takich ofert nie chcesz widzieć na liście."
+ },
+ {
+  "pattern": "webcam model",
+  "reason": "Treści dla dorosłych: takich ofert nie chcesz widzieć na liście."
+ },
+ {
+  "pattern": "adult content",
+  "reason": "Treści dla dorosłych: takich ofert nie chcesz widzieć na liście."
+ },
+ {
+  "pattern": "adult chat",
+  "reason": "Treści dla dorosłych: takich ofert nie chcesz widzieć na liście."
+ },
+ {
+  "pattern": "chat operator 18+",
+  "reason": "Treści dla dorosłych: takich ofert nie chcesz widzieć na liście."
+ },
+ {
+  "pattern": "honeygain",
+  "reason": "Udostępnianie swojego łącza obcym. Zysk jest mały, a ruch innych osób idzie na Twoje konto u dostawcy internetu."
+ },
+ {
+  "pattern": "udostępnianie łącza internetowego",
+  "reason": "Udostępnianie swojego łącza obcym. Zysk jest mały, a ruch innych osób idzie na Twoje konto u dostawcy internetu."
+ },
+ {
+  "pattern": "sprzedaj swój internet",
+  "reason": "Udostępnianie swojego łącza obcym. Zysk jest mały, a ruch innych osób idzie na Twoje konto u dostawcy internetu."
+ },
+ {
+  "pattern": "share your internet",
+  "reason": "Udostępnianie swojego łącza obcym. Zysk jest mały, a ruch innych osób idzie na Twoje konto u dostawcy internetu."
+ },
+ {
+  "pattern": "bandwidth sharing",
+  "reason": "Udostępnianie swojego łącza obcym. Zysk jest mały, a ruch innych osób idzie na Twoje konto u dostawcy internetu."
+ },
+ {
+  "pattern": "residential proxy",
+  "reason": "Udostępnianie swojego łącza obcym. Zysk jest mały, a ruch innych osób idzie na Twoje konto u dostawcy internetu."
+ }
+]

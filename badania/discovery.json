@@ -1,0 +1,260 @@
+[
+ {
+  "id": "disc-aitrainer-platforms",
+  "name": "aitrainer.work - AI training platforms list",
+  "category": "ai",
+  "lang": "en",
+  "type": "html",
+  "url": "https://aitrainer.work/platforms",
+  "homepage": "https://aitrainer.work/platforms",
+  "verifiedHow": "Opened live 2026-12-20: 31 platforms, 21 under 'Hiring now' (AfterQuery, Alpheva, AnyoneAI, Babel Audio, Begun, Claru, Sovrano AI, Vetto...), others under 'Not hiring right now'. The page links /platforms/database, said to compare 59 companies (not opened).",
+  "fields": {
+   "id": "href, e.g. /platforms/babel-audio",
+   "title": "h3 text",
+   "url": "https://aitrainer.work{href} (profile page; the platform's own address is not on this page)",
+   "description": "p text",
+   "date": "none - use first-seen time",
+   "pay": "text 'Typical pay: $18/hr'",
+   "location": "none"
+  },
+  "html": {
+   "itemSelector": "a[href^='/platforms/']:has(h3)",
+   "titleSelector": "h3",
+   "urlSelector": "(the item itself)",
+   "payselector": "(regex /Typical pay: (\\$\\d+\\/hr)/ on item text)"
+  },
+  "sampleItems": [
+   {
+    "href": "/platforms/babel-audio",
+    "title": "Babel Audio",
+    "typicalPay": "$18/hr"
+   },
+   {
+    "href": "/platforms/sovrano-ai",
+    "title": "Sovrano AI",
+    "description": "Barcelona-based network, 23 European languages"
+   }
+  ],
+  "suggestedIntervalMin": 720,
+  "noiseFilter": "Compare the set of hrefs with the previous day; a new href = new platform. Cards under 'AI labs hiring directly' use /jobs/ links.",
+  "terms": "robots.txt allows /platforms.",
+  "eligibilityPoland": "Check each platform.",
+  "notes": "Static HTML confirmed for /jobs/polish on the same site, not for this page.",
+  "itemsPath": "",
+  "verified": true,
+  "renderJs": false,
+  "enabledByDefault": true
+ },
+ {
+  "id": "disc-github-beyondlabs",
+  "name": "GitHub - awesome-ai-training-jobs (beyond-labs-io)",
+  "category": "ai",
+  "lang": "en",
+  "type": "markdown",
+  "url": "https://raw.githubusercontent.com/beyond-labs-io/awesome-ai-training-jobs/main/README.md",
+  "homepage": "https://github.com/beyond-labs-io/awesome-ai-training-jobs",
+  "verifiedHow": "Read 2026-12-20: jobs section says 'Updated 19 Dec 2026'; newest listed job posted 26 Nov 2026.",
+  "fields": {
+   "id": "URL of the first link in the row",
+   "title": "text of the first link",
+   "url": "URL of the first link (platform review page or job URL)",
+   "description": "column 2 (platforms: what it is; jobs: platform)",
+   "date": "jobs table column 4 'Posted'",
+   "pay": "column 3: '$min-$max/hr'",
+   "location": "none"
+  },
+  "markdown": {
+   "rowRegex": "^\\|\\s*\\[([^\\]]+)\\]\\(([^)]+)\\)\\s*\\|(.*)\\|\\s*$",
+   "platformsSection": "## Platforms  (Platform | What it is | Typical pay | Onboarding | Reliability)",
+   "jobsSection": "## Latest open roles, between <!-- JOBS:START --> and <!-- JOBS:END -->  (Role | Platform | Pay | Posted)"
+  },
+  "sampleItems": [
+   {
+    "row": "| [Name](platform-review-url) | description | $min-$max/hr | onboarding time | rating |"
+   },
+   {
+    "row": "| [Role title](job-url) | Platform | $min-$max/h or Not stated | Posted date |"
+   }
+  ],
+  "suggestedIntervalMin": 720,
+  "noiseFilter": "Row samples show the layout, not literal rows. Use ## Platforms for new sites; the jobs table can also feed the AI category.",
+  "terms": "Public GitHub raw file. The list belongs to aiworkexpert.com, which may earn referrals.",
+  "eligibilityPoland": "Check each platform.",
+  "itemsPath": "",
+  "verified": true,
+  "renderJs": false,
+  "enabledByDefault": true
+ },
+ {
+  "id": "disc-github-pietro93",
+  "name": "GitHub - ai-training-jobs (pietro93, weekly)",
+  "category": "ai",
+  "lang": "en",
+  "type": "markdown",
+  "enabledByDefault": false,
+  "url": "https://raw.githubusercontent.com/pietro93/ai-training-jobs/main/README.md",
+  "homepage": "https://github.com/pietro93/ai-training-jobs",
+  "verifiedHow": "Read through WebFetch, copy of 2026-10-06 (footer 2026-10-05, says it is updated every Monday). Not confirmed newer than that.",
+  "fields": {
+   "id": "job URL",
+   "title": "text of the first link",
+   "url": "URL (aitrainer.work job page)",
+   "description": "Platform + Eligibility columns",
+   "date": "none",
+   "pay": "Pay column",
+   "location": "Eligibility column ('location · degree')"
+  },
+  "markdown": {
+   "rowRegex": "^\\|\\s*\\[([^\\]]+)\\]\\(([^)]+)\\)\\s*\\|(.*)\\|\\s*$",
+   "sections": "Languages & Translation; Generalist & Entry-Level; Latest Added (no Eligibility column)"
+  },
+  "sampleItems": [],
+  "suggestedIntervalMin": 1440,
+  "noiseFilter": "Read only 'Languages & Translation', 'Generalist & Entry-Level' and 'Latest Added'. Same data as aitrainer.work, so mostly duplicates.",
+  "terms": "Public GitHub raw file.",
+  "eligibilityPoland": "Eligibility column.",
+  "itemsPath": "",
+  "verified": true,
+  "renderJs": false
+ },
+ {
+  "id": "disc-hn-annotation",
+  "name": "Hacker News - mentions of data annotation",
+  "category": "ai",
+  "lang": "en",
+  "type": "json",
+  "itemsPath": "hits",
+  "url": "https://hn.algolia.com/api/v1/search_by_date?query=%22data%20annotation%22&tags=(story,comment)&hitsPerPage=20&attributesToHighlight=none",
+  "homepage": "https://hn.algolia.com/",
+  "verifiedHow": "Opened live 2026-12-20 with hitsPerPage=2: nbHits 213, newest 2026-12-12.",
+  "fields": {
+   "id": "objectID",
+   "title": "title (stories) or story_title (comments)",
+   "url": "url (missing for comments and text posts) else https://news.ycombinator.com/item?id={objectID}",
+   "description": "story_text or comment_text (HTML)",
+   "date": "created_at (ISO, Z) or created_at_i (epoch SECONDS)",
+   "pay": "none",
+   "location": "none"
+  },
+  "sampleItems": [
+   {
+    "objectID": "50867009",
+    "story_title": "How Diplomats See the World",
+    "comment_text": "Skilled work isn't elastic. When a nurse moves into a field like data annotation ...",
+    "created_at": "2026-12-12T16:41:57Z",
+    "created_at_i": 1797093717,
+    "_tags": [
+     "comment"
+    ]
+   }
+  ],
+  "suggestedIntervalMin": 720,
+  "noiseFilter": "Mostly discussion. Use it only to extract unknown domains near /platform|paid|per hour|freelance/i; never notify directly.",
+  "terms": "Public API, no key. Terms not checked.",
+  "eligibilityPoland": "n/a",
+  "verified": true,
+  "renderJs": false,
+  "enabledByDefault": true
+ },
+ {
+  "id": "disc-hn-show",
+  "name": "Hacker News - Show HN: paid tasks",
+  "category": "gigs",
+  "lang": "en",
+  "type": "json",
+  "itemsPath": "hits",
+  "enabledByDefault": false,
+  "url": "https://hn.algolia.com/api/v1/search_by_date?query=%22Show%20HN%22%20paid%20tasks&tags=story&hitsPerPage=20",
+  "homepage": "https://hn.algolia.com/",
+  "verifiedHow": "Read 2026-12-20 with hitsPerPage=3: nbHits 112, newest 2026-12-14.",
+  "fields": {
+   "id": "objectID",
+   "title": "title (stories) or story_title (comments)",
+   "url": "url (missing for comments and text posts) else https://news.ycombinator.com/item?id={objectID}",
+   "description": "story_text or comment_text (HTML)",
+   "date": "created_at (ISO, Z) or created_at_i (epoch SECONDS)",
+   "pay": "none",
+   "location": "none"
+  },
+  "sampleItems": [
+   {
+    "objectID": "50897093",
+    "title": "Show HN: Unc – Moving coding agents to a web app works surprisingly well",
+    "url": "https://github.com/uncooks/unc",
+    "created_at": "2026-12-14T21:04:15Z",
+    "created_at_i": 1797282255,
+    "points": 3
+   }
+  ],
+  "suggestedIntervalMin": 1440,
+  "noiseFilter": "Both samples seen were unrelated developer tools. Require /earn|get paid|paid (study|studies|tasks|testers)|microtask|survey/i in the title.",
+  "terms": "As above.",
+  "eligibilityPoland": "n/a",
+  "verified": true,
+  "renderJs": false
+ },
+ {
+  "id": "disc-github-search",
+  "name": "GitHub search - new lists of earning sites",
+  "category": "gigs",
+  "lang": "en",
+  "type": "json",
+  "itemsPath": "items",
+  "enabledByDefault": false,
+  "url": "https://api.github.com/search/repositories?q=awesome+ai+training+jobs+in:name,description,readme+stars:%3E=3&sort=updated&order=desc&per_page=20",
+  "homepage": "https://github.com/search",
+  "verifiedHow": "Opened live 2026-12-20 with per_page=1: total_count 2366, works without a key. Top hit was unrelated (Awesome-Prompt-Engineering).",
+  "fields": {
+   "id": "id",
+   "title": "full_name",
+   "url": "html_url",
+   "description": "description (can be null)",
+   "date": "created_at / pushed_at (ISO, Z)",
+   "pay": "none",
+   "location": "none"
+  },
+  "sampleItems": [
+   {
+    "id": 599716050,
+    "full_name": "promptslab/Awesome-Prompt-Engineering",
+    "html_url": "https://github.com/promptslab/Awesome-Prompt-Engineering",
+    "stargazers_count": 6492,
+    "pushed_at": "2026-12-20T11:54:44Z"
+   }
+  ],
+  "suggestedIntervalMin": 1440,
+  "noiseFilter": "DANGER: the same search without stars:>=3 returned only fake 'repack/crack' repositories that look like malware bait. Keep the stars filter, require /earn|paid|survey|annotat|side.?income|microtask/i in full_name or description, show results only as suggestions the user must approve, and never download anything.",
+  "terms": "Public API. Not tested: GitHub documents a required User-Agent header and a low hourly limit without a token.",
+  "eligibilityPoland": "n/a",
+  "verified": true,
+  "renderJs": false
+ },
+ {
+  "id": "disc-reddit-search",
+  "name": "Reddit - new platform mentions",
+  "category": "gigs",
+  "lang": "en",
+  "type": "rss",
+  "verified": false,
+  "enabledByDefault": false,
+  "url": "https://www.reddit.com/r/beermoney+WorkOnline+DataAnnotationTech/new/.rss?limit=50",
+  "homepage": "https://www.reddit.com/r/beermoney/",
+  "verifiedHow": "NOT VERIFIED. Reddit refused WebFetch; not tried another way.",
+  "fields": {
+   "id": "entry > id",
+   "title": "entry > title",
+   "url": "entry > link[href]",
+   "description": "entry > content",
+   "date": "entry > updated",
+   "pay": "none",
+   "location": "none"
+  },
+  "sampleItems": [],
+  "suggestedIntervalMin": 720,
+  "noiseFilter": "Extract outgoing domains that are not in the catalogue yet.",
+  "terms": "Reddit restricts automated access; check its current rules before enabling.",
+  "eligibilityPoland": "n/a",
+  "itemsPath": "",
+  "renderJs": false
+ }
+]
