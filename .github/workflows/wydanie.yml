@@ -1,0 +1,114 @@
+name: Wydanie
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: wydanie
+jobs:
+  testy:
+    runs-on: ubuntu-latest
+    outputs:
+      wersja: ${{ steps.w.outputs.wersja }}
+      nowa: ${{ steps.w.outputs.nowa }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: 22 }
+      - run: npm ci
+      - run: npm test
+      - name: Czy dane są aktualne
+        run: npm run dane && git diff --exit-code -- data dane
+      - id: w
+        name: Czy to nowa wersja
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          V=$(node -p "require('./package.json').version"); echo "wersja=$V" >> "$GITHUB_OUTPUT"
+          if gh release view "v$V" >/dev/null 2>&1; then echo "nowa=nie" >> "$GITHUB_OUTPUT"; else echo "nowa=tak" >> "$GITHUB_OUTPUT"; fi
+
+  windows-paczka:
+    needs: testy
+    if: needs.testy.outputs.nowa == 'tak'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: 22 }
+      - run: npm ci
+      - run: sudo apt-get update -q && sudo apt-get install -yq nsis
+      - run: SKIP_MAC=1 npm run pakuj
+      - uses: actions/upload-artifact@v7
+        with: { name: windows, path: wydanie/, if-no-files-found: error }
+
+  windows-proba:
+    needs: windows-paczka
+    runs-on: windows-latest
+    steps:
+      - uses: actions/download-artifact@v8
+        with: { name: windows }
+      - name: Instalacja, uruchomienie i odinstalowanie
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          Start-Process .\Czujka-Windows.exe -ArgumentList '/S' -Wait
+          $exe = "$env:LOCALAPPDATA\Programs\Czujka\Czujka.exe"
+          if (!(Test-Path $exe)) { throw 'Brak aplikacji po instalacji' }
+          if (!(Test-Path "$env:APPDATA\Microsoft\Windows\Start Menu\Programs\Czujka.lnk")) { throw 'Brak skrótu' }
+          Start-Sleep 12
+          if (!(Get-Process Czujka -ErrorAction SilentlyContinue)) { throw 'Aplikacja nie ruszyła po cichej instalacji' }
+          Start-Process $exe -ArgumentList '--zamknij' -Wait; Start-Sleep 6
+          if (Get-Process Czujka -ErrorAction SilentlyContinue) { throw 'Aplikacja nie zamknęła się na polecenie' }
+          New-Item -ItemType Directory wynik | Out-Null
+          $env:CZUJKA_DIR = "$PWD\profil"; $env:CZUJKA_SAMOTEST = "$PWD\wynik\windows.json"
+          $p = Start-Process $exe -PassThru; if (!$p.WaitForExit(240000)) { $p.Kill(); throw 'Próba trwała za długo' }
+          Get-Content wynik\windows.json -Encoding utf8
+          if ($p.ExitCode -ne 0) { throw "Próba nieudana, kod $($p.ExitCode)" }
+          Remove-Item Env:CZUJKA_DIR, Env:CZUJKA_SAMOTEST
+          Start-Process "$env:LOCALAPPDATA\Programs\Czujka\Odinstaluj.exe" -ArgumentList '/S' -Wait; Start-Sleep 8
+          if (Test-Path $exe) { throw 'Odinstalowanie nie usunęło aplikacji' }
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with: { name: wynik-windows, path: wynik/ }
+
+  mac:
+    needs: testy
+    if: needs.testy.outputs.nowa == 'tak'
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: 22 }
+      - run: npm ci
+      - run: SKIP_WIN=1 npm run pakuj
+      - name: Rozpakowanie i uruchomienie
+        run: |
+          mkdir -p proba wynik && ditto -x -k wydanie/Czujka-Mac.zip proba
+          codesign --verify --deep --strict proba/Czujka.app
+          export CZUJKA_DIR="$PWD/profil" CZUJKA_SAMOTEST="$PWD/wynik/mac.json"
+          ( proba/Czujka.app/Contents/MacOS/Czujka & P=$!; ( sleep 240; kill $P 2>/dev/null ) & wait $P ); K=$?
+          cat wynik/mac.json; exit $K
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with: { name: wynik-mac, path: wynik/ }
+      - uses: actions/upload-artifact@v7
+        with: { name: mac, path: wydanie/, if-no-files-found: error }
+
+  wydaj:
+    needs: [testy, windows-proba, mac]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with: { name: windows, path: pliki }
+      - uses: actions/download-artifact@v8
+        with: { name: mac, path: pliki }
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          V: ${{ needs.testy.outputs.wersja }}
+        run: |
+          awk -v v="## $V" '$0==v{f=1;next} /^## /{f=0} f' ZMIANY.md > opis.md
+          gh release create "v$V" pliki/Czujka-Windows.exe pliki/Czujka-Mac.zip --title "Czujka $V" --notes-file opis.md --target "$GITHUB_SHA"

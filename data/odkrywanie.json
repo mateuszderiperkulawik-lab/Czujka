@@ -1,0 +1,57 @@
+[
+ {
+  "id": "aitrainer",
+  "name": "aitrainer.work",
+  "mode": "list",
+  "type": "html",
+  "url": "https://aitrainer.work/platforms",
+  "category": "ai",
+  "html": {
+   "itemSelector": "a[href^='/platforms/']:has(h3)",
+   "titleSelector": "h3",
+   "urlSelector": ":self",
+   "textSelector": "p"
+  }
+ },
+ {
+  "id": "github-ai",
+  "name": "Lista platform AI na GitHubie",
+  "mode": "list",
+  "type": "markdown",
+  "section": "## Platforms",
+  "url": "https://raw.githubusercontent.com/beyond-labs-io/awesome-ai-training-jobs/main/README.md",
+  "category": "ai"
+ },
+ {
+  "id": "hn-annotation",
+  "name": "Hacker News",
+  "mode": "mentions",
+  "type": "json",
+  "itemsPath": "hits",
+  "url": "https://hn.algolia.com/api/v1/search_by_date?query=%22data%20annotation%22&tags=(story,comment)&hitsPerPage=20&attributesToHighlight=none",
+  "homepage": "https://news.ycombinator.com/",
+  "fields": {
+   "id": "objectID",
+   "title": "title|story_title",
+   "url": "url|story_url",
+   "description": "story_text|comment_text",
+   "date": "created_at"
+  }
+ },
+ {
+  "id": "hn-show",
+  "name": "Hacker News (nowe serwisy)",
+  "mode": "mentions",
+  "type": "json",
+  "itemsPath": "hits",
+  "url": "https://hn.algolia.com/api/v1/search_by_date?query=%22Show%20HN%22%20paid%20tasks&tags=story&hitsPerPage=20",
+  "homepage": "https://news.ycombinator.com/",
+  "fields": {
+   "id": "objectID",
+   "title": "title",
+   "url": "url",
+   "description": "story_text",
+   "date": "created_at"
+  }
+ }
+]

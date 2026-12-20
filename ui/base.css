@@ -1,0 +1,43 @@
+@font-face { font-family: Bricolage; src: url(fonts/bricolage-grotesque-latin-ext-wght-normal.woff2) format('woff2'); font-weight: 200 800; unicode-range: U+0100-02FF, U+1E00-1EFF, U+20A0-20AB, U+20AD-20CF; }
+@font-face { font-family: Bricolage; src: url(fonts/bricolage-grotesque-latin-wght-normal.woff2) format('woff2'); font-weight: 200 800; unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+2000-206F, U+20AC, U+2122; }
+@font-face { font-family: Hanken; src: url(fonts/hanken-grotesk-latin-ext-wght-normal.woff2) format('woff2'); font-weight: 100 900; unicode-range: U+0100-02FF, U+1E00-1EFF, U+20A0-20AB, U+20AD-20CF; }
+@font-face { font-family: Hanken; src: url(fonts/hanken-grotesk-latin-wght-normal.woff2) format('woff2'); font-weight: 100 900; unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+2000-206F, U+20AC, U+2122; }
+/* Kolory z upierzenia czajki: butelkowa zieleń grzbietu, fiolet piór, rdzawy podogon, mgła nad łąką. */
+:root {
+  color-scheme: light dark;
+  --mgla: #e9efeb; --papier: #fafcfa; --tusz: #17352e; --cichy: #52695f; --linia: #c9d6ce;
+  --zielen: #0e4b41; --na-zieleni: #eaf4ef; --cichy-zielen: #a9c9be; --fiolet: #6a3fa0; --fiolet-tlo: #ece4f6; --rdza: #a03f14; --rdza-tlo: #fbe9df;
+  --f-tytul: Bricolage, 'Segoe UI', system-ui, sans-serif; --f: Hanken, 'Segoe UI', system-ui, sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root { --mgla: #10302a; --papier: #173d35; --tusz: #e7f1ec; --cichy: #a5beb4; --linia: #2d574d; --zielen: #0a2621; --na-zieleni: #e7f1ec; --cichy-zielen: #93b5a9; --fiolet: #cbb0f3; --fiolet-tlo: #3b2f5c; --rdza: #f4ab86; --rdza-tlo: #4d2f22; }
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; }
+body { font: 400 15px/1.5 var(--f); color: var(--tusz); background: var(--mgla); -webkit-font-smoothing: antialiased; cursor: default; user-select: none; }
+h1, h2, h3 { font-family: var(--f-tytul); font-weight: 650; line-height: 1.2; margin: 0; text-wrap: balance; }
+p { margin: 0; }
+button, input, select, textarea { font: inherit; color: inherit; }
+button { cursor: pointer; border: 1px solid var(--linia); background: var(--papier); border-radius: 6px; padding: 6px 13px; font-weight: 550; white-space: nowrap; }
+button:hover { border-color: var(--cichy); }
+button:active { transform: translateY(1px); }
+button:disabled { opacity: .55; cursor: default; }
+button.main { background: var(--fiolet); border-color: var(--fiolet); color: var(--papier); }
+button.main:hover { filter: brightness(1.1); }
+button.link { border: 0; background: none; padding: 0; color: var(--fiolet); text-decoration: underline; text-underline-offset: 3px; font-weight: 500; white-space: normal; text-align: left; }
+@media (prefers-color-scheme: dark) { button.main { color: #23163c; } }
+:focus-visible { outline: 3px solid var(--fiolet); outline-offset: 2px; }
+input[type=text], input[type=password], input[type=search], input[type=time], input[type=number], select, textarea { background: var(--papier); border: 1px solid var(--linia); border-radius: 6px; padding: 7px 10px; user-select: text; min-width: 0; }
+textarea { width: 100%; resize: vertical; line-height: 1.45; }
+input[type=checkbox] { appearance: none; width: 36px; height: 21px; border-radius: 11px; background: var(--linia); position: relative; cursor: pointer; flex: none; margin: 0; transition: background .15s; }
+input[type=checkbox]::after { content: ''; position: absolute; inset: 3px auto auto 3px; width: 15px; height: 15px; border-radius: 50%; background: #fff; transition: transform .15s; }
+input[type=checkbox]:checked { background: var(--fiolet); }
+input[type=checkbox]:checked::after { transform: translateX(15px); }
+.warn { color: var(--rdza); }
+.quiet { color: var(--cichy); }
+.sel { user-select: text; cursor: text; }
+/* Czubek: im więcej piór, tym lepsze dopasowanie. */
+.czub { width: 24px; height: 20px; flex: none; overflow: visible; }
+.czub path { fill: none; stroke: var(--linia); stroke-width: 2.6; stroke-linecap: round; }
+.czub path.on { stroke: var(--fiolet); }
+@media (prefers-reduced-motion: reduce) { *, *::after, *::before { transition: none !important; animation: none !important; } }
