@@ -52,7 +52,7 @@ export function apply(next) {
 const [bw, bh] = (document.documentElement.dataset.baza ?? '1080x760').split('x').map(Number);
 export function fit() {
   const el = document.documentElement, dpr = globalThis.devicePixelRatio || 1; if (el.dataset.baza === '0x0') return;
-  const f = Math.max(0.86, Math.min(1.75, Math.min(innerWidth / bw, innerHeight / bh) ** 0.62)) * (look.size || 1);
+  const f = Math.max(0.94, Math.min(1.75, Math.min(innerWidth / bw, innerHeight / bh) ** 0.62)) * (look.size || 1);
   // Rozmiar liter trafia w całe punkty ekranu. Ułamki dawały lekko rozmyty tekst.
   el.style.fontSize = Math.round(16 * f * dpr) / dpr + 'px';
   const w = innerWidth / f;
