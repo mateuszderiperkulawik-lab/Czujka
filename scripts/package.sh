@@ -32,7 +32,7 @@ J
   npx electron-builder --win dir --projectDir "$S" --config "$W/eb.json" > "$W/eb.log" 2>&1 || { tail -20 "$W/eb.log"; exit 1; }
   MK=$(command -v makensis || true); X=()
   if [ -z "$MK" ]; then N=$(echo ~/.cache/electron-builder/nsis-3.0.4.1/*/); export NSISDIR=$N; MK="$N/linux/makensis"; fi
-  P=$(ls -d ~/.cache/electron-builder/nsis-resources-3.4.1/*/plugins/x86-unicode 2>/dev/null | head -1); [ -n "$P" ] && X=(-DWTYCZKI="$P")
+  P=$(ls -d ~/.cache/electron-builder/nsis-resources-3.4.1/*/plugins/x86-unicode 2>/dev/null | head -1 || true); [ -n "$P" ] && X=(-DWTYCZKI="$P")
   "$MK" -V2 -INPUTCHARSET UTF8 "${X[@]}" -DWYNIK="$OUT/Czujka-Windows.exe" -DWERSJA="$VER" -DIKONA="$PWD/build/icon.ico" -DPLIKI="$W/win/win-unpacked" scripts/instalator.nsi
 fi
 (cd "$OUT" && { command -v sha256sum >/dev/null && sha256sum Czujka-* || shasum -a 256 Czujka-*; })

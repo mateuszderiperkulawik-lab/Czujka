@@ -25,6 +25,7 @@ export const DEFAULTS = {
   // Dopóki użytkownik nie zaznaczy, co ma, sprzęt tylko pokazujemy, bez wpływu na ocenę.
   gear: { set: false, mic: true, camera: true, headset: true, iphone: true, mac: true, windows: true },
   updates: { on: true },
+  look: { theme: 'czajka', mode: 'system', size: 1, custom: [] },
 };
 
 export class Engine extends EventEmitter {
@@ -38,7 +39,7 @@ export class Engine extends EventEmitter {
     this.stateF = new JsonFile(path.join(dir, 'stan.json'), { src: {}, offers: [], urls: {}, learn: {}, ai: {}, found: [], ignored: [], ignoredNames: [], phoneQ: [], disc: {} });
     this.catalogF = new JsonFile(path.join(dir, 'strony.json'), { sources: [], platforms: [] });
     const s = this.settings;
-    for (const k of ['quiet', 'phone', 'ai', 'discover', 'categories', 'profile', 'gear', 'updates']) s[k] = { ...structuredClone(DEFAULTS[k]), ...s[k] };
+    for (const k of ['quiet', 'phone', 'ai', 'discover', 'categories', 'profile', 'gear', 'updates', 'look']) s[k] = { ...structuredClone(DEFAULTS[k]), ...s[k] };
     if (!validTopic(s.phone.topic)) { s.phone.topic = newTopic(); this.settingsF.save(false); }
     this.ai = new Ai({ getKey: () => (s.ai.on ? getKey() : ''), usage: this.state.ai, limit: () => this.settings.ai.daily, fetchFn, onUse: () => this.stateF.save() });
     // Po aktualizacji aplikacji oceniamy zapisane oferty nowymi regułami.
@@ -68,9 +69,29 @@ export class Engine extends EventEmitter {
     this.timer = setInterval(() => this.tick().catch((e) => this.emit('log', e)), 5000);
     this.tick();
   }
-  stop() { clearInterval(this.timer); this.stateF.flush(); this.settingsF.flush(); this.catalogF.flush(); }
+  stop() { clearInterval(this.timer); clearInterval(this.fast); this.stateF.flush(); this.settingsF.flush(); this.catalogF.flush(); }
   wake() { const now = Date.now(); let n = 0; for (const s of this.sources()) { const r = this.rt(s.id); if ((!r.hold || r.hold < now) && now - (r.lastTry ?? 0) > 5 * MIN) r.nextAt = Math.min(r.nextAt ?? now, now + 4000 + 1200 * n++); } }
-  checkNow() { const now = Date.now(); let n = 0; for (const s of this.sources()) { const r = this.rt(s.id); if (r.hold > now) continue; if (now - (r.lastTry ?? 0) > MIN) r.nextAt = now + 300 * n++; } this.tick(); }
+  // „Sprawdź teraz”: jedna runda przez wszystkie strony, z licznikiem postępu dla okna.
+  checkNow() {
+    if (this.round?.active || this.settings.paused) return this.round;
+    const now = Date.now(), ids = new Set();
+    for (const s of this.sources()) {
+      const r = this.rt(s.id);
+      // Serwis, który prosił o przerwę, zostawiamy w spokoju. Przed chwilą sprawdzonych też nie pytamy drugi raz.
+      if (!this.isOn(s) || (r.limited && r.hold > now) || now - (r.lastTry ?? 0) < MIN) continue;
+      r.nextAt = r.hold = 0; ids.add(s.id);
+    }
+    this.round = { active: ids.size > 0, total: ids.size, left: ids, fresh: 0, good: 0, errors: 0, startedAt: now, doneAt: ids.size ? 0 : now };
+    if (ids.size) { clearInterval(this.fast); this.fast = setInterval(() => this.tick().catch(() => {}), 500); this.tick(); }
+    this.emit('changed');
+    return this.round;
+  }
+  roundStep(id, fresh, ok) {
+    const r = this.round; if (!r?.active || !r.left.delete(id)) return;
+    r.fresh += fresh.length; r.good += fresh.filter((o) => this.wants(o)).length; if (!ok) r.errors++;
+    if (!r.left.size || Date.now() - r.startedAt > 4 * MIN) { r.active = false; r.doneAt = Date.now(); clearInterval(this.fast); }
+    this.emit('changed');
+  }
   rt(id) { return (this.state.src[id] ??= { nextAt: 0, fails: 0, ready: false, seen: [] }); }
 
   async tick() {
@@ -80,7 +101,7 @@ export class Engine extends EventEmitter {
       .sort((a, b) => this.rt(a.id).nextAt - this.rt(b.id).nextAt);
     const jobs = [];
     for (const s of due) {
-      if (this.running.size >= 4) break;
+      if (this.running.size >= (this.round?.active ? 6 : 4)) break;
       const host = new URL(s.url).host;
       // Jeden serwis pytamy o jedną rzecz naraz, z odstępem.
       if ((this.hosts.get(host) ?? 0) > now) continue;
@@ -96,7 +117,8 @@ export class Engine extends EventEmitter {
   }
 
   async poll(s) {
-    this.running.add(s.id);
+    this.running.add(s.id); this.emit('changed');
+    let done = [], ok = false;
     const r = this.rt(s.id), now = Date.now();
     r.lastTry = now;
     let body = null;
@@ -113,7 +135,8 @@ export class Engine extends EventEmitter {
         r.etag = res.cache.etag; r.lastModified = res.cache.lastModified; r.count = items.length;
         fresh = this.intake(s, r, items);
       }
-      Object.assign(r, { lastOk: Date.now(), error: '', fails: 0, hold: 0, nextAt: Date.now() + base * (0.92 + Math.random() * 0.16) });
+      ok = true; done = fresh;
+      Object.assign(r, { lastOk: Date.now(), error: '', fails: 0, hold: 0, limited: false, nextAt: Date.now() + base * (0.92 + Math.random() * 0.16) });
       if (fresh.length) this.announce(fresh);
       this.changed(fresh.length > 0);
       return fresh;
@@ -124,10 +147,11 @@ export class Engine extends EventEmitter {
       if (body) this.samples.set(s.id, body.replace(/<(script|style|svg)\b[\s\S]{0,200000}?<\/\1>/gi, '').slice(0, 30000));
       const back = Math.min(8 * HOUR, base * 2 ** Math.min(r.fails, 7));
       r.nextAt = r.hold = Date.now() + Math.max(e.retryAfterMs ?? 0, e.status === 429 ? Math.max(back, 15 * MIN) : back);
+      r.limited = e.status === 429;
       if (e.status === 429) this.hosts.set(new URL(s.url).host, Date.now() + Math.max(e.retryAfterMs ?? 0, 5 * MIN));
       this.changed(false);
       return [];
-    } finally { this.running.delete(s.id); }
+    } finally { this.running.delete(s.id); this.roundStep(s.id, done, ok); }
   }
 
   passes(s, i) {
@@ -336,6 +360,10 @@ export class Engine extends EventEmitter {
     }
     if (!validTopic(s.phone.topic)) s.phone.topic = newTopic();
     if (!/^https:\/\/[\w.-]+/.test(s.phone.server)) s.phone.server = DEFAULTS.phone.server;
+    const L = s.look, col = (c) => /^#[0-9a-f]{6}$/i.test(c);
+    if (!['system', 'light', 'dark'].includes(L.mode)) L.mode = 'system';
+    L.size = Math.max(0.7, Math.min(1.8, Number(L.size) || 1));
+    L.custom = (Array.isArray(L.custom) ? L.custom : []).filter((c) => c && /^wlasny-\w{1,20}$/.test(c.id) && col(c.bok) && col(c.tlo) && col(c.akcent)).slice(0, 12).map((c) => ({ id: c.id, name: String(c.name || 'Mój motyw').slice(0, 30), bok: c.bok, tlo: c.tlo, akcent: c.akcent }));
     s.minScore = Math.max(20, Math.min(95, Number(s.minScore) || 58));
     s.ai.daily = Math.max(1, Math.min(200, Number(s.ai.daily) || 12));
     this.settingsF.save(false);
@@ -369,12 +397,14 @@ export class Engine extends EventEmitter {
     };
   }
   view() {
-    const src = this.sources().map((s) => { const r = this.state.src[s.id] ?? {}; return { id: s.id, name: s.name, category: s.category, homepage: s.homepage ?? s.url, everyMin: s.everyMin, origin: s.origin, note: s.note ?? '', type: s.type, on: this.isOn(s), off: this.settings.off[s.id] ?? !!s.defaultOff, lastOk: r.lastOk ?? 0, error: r.error ?? '', fails: r.fails ?? 0, count: r.count ?? 0 }; });
+    const src = this.sources().map((s) => { const r = this.state.src[s.id] ?? {}; return { id: s.id, name: s.name, category: s.category, homepage: s.homepage ?? s.url, everyMin: s.everyMin, origin: s.origin, note: s.note ?? '', type: s.type, on: this.isOn(s), off: this.settings.off[s.id] ?? !!s.defaultOff, lastOk: r.lastOk ?? 0, nextAt: r.nextAt ?? 0, busy: this.running.has(s.id), error: r.error ?? '', fails: r.fails ?? 0, count: r.count ?? 0 }; });
     const on = src.filter((s) => s.on);
     return {
       offers: this.visible(), sources: src, platforms: this.platforms(), found: this.state.found.filter((f) => f.status === 'new'),
       settings: this.settings, categories: CATEGORIES, gearNames: GEAR,
-      status: { paused: this.settings.paused, offline: this.offline, watching: on.length, broken: on.filter((s) => s.fails >= 3).length, lastOk: Math.max(0, ...on.map((s) => s.lastOk)), busy: this.running.size > 0, discovering: !!this.discovering, discoveredAt: this.state.disc.doneAt ?? 0, discoverError: this.state.disc.error ?? '', phoneError: this.phoneError ?? '', held: this.held.length,
+      status: { paused: this.settings.paused, offline: this.offline, watching: on.length, broken: on.filter((s) => s.fails >= 3).length, lastOk: Math.max(0, ...on.map((s) => s.lastOk)), busy: this.running.size > 0, now: src.filter((s) => s.busy).map((s) => s.name),
+        round: this.round && { active: this.round.active, total: this.round.total, done: this.round.total - this.round.left.size, fresh: this.round.fresh, good: this.round.good, errors: this.round.errors, doneAt: this.round.doneAt },
+        next: on.filter((s) => !s.busy && s.nextAt).reduce((a, s) => (!a || s.nextAt < a.at ? { at: s.nextAt, name: s.name } : a), null), discovering: !!this.discovering, discoveredAt: this.state.disc.doneAt ?? 0, discoverError: this.state.disc.error ?? '', phoneError: this.phoneError ?? '', held: this.held.length,
         ai: { calls: this.state.ai.day === new Date().toLocaleDateString('sv') ? this.state.ai.calls : 0, tokens: this.state.ai.day === new Date().toLocaleDateString('sv') ? this.state.ai.tokens : 0, total: this.state.ai.total ?? 0, error: this.ai.lastError, model: this.ai.modelName ?? '' } },
     };
   }

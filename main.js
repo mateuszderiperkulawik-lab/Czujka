@@ -1,4 +1,4 @@
-import { app, BrowserWindow, Menu, Notification, Tray, clipboard, dialog, ipcMain, nativeImage, net, powerMonitor, safeStorage, screen, session, shell } from 'electron';
+import { app, BrowserWindow, nativeTheme, Menu, Notification, Tray, clipboard, dialog, ipcMain, nativeImage, net, powerMonitor, safeStorage, screen, session, shell } from 'electron';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -33,6 +33,10 @@ function saveKey(k) {
   fs.writeFileSync(keyFile(), safeStorage.encryptString(key), { mode: 0o600 });
 }
 
+/* ---------- wygląd ---------- */
+const lookQuery = () => ({ query: { w: JSON.stringify(engine.settings.look) } });
+const applyLook = () => { nativeTheme.themeSource = engine.settings.look.mode; for (const w of [win, popup, toast]) if (w && !w.isDestroyed()) w.webContents.send('look', engine.settings.look); };
+
 /* ---------- okna ---------- */
 const prefs = { preload: path.join(here, 'preload.cjs'), contextIsolation: true, sandbox: true, nodeIntegration: false, spellcheck: false };
 function harden(w) {
@@ -41,12 +45,19 @@ function harden(w) {
 }
 function openOutside(u) { const s = safeUrl(u); if (s) shell.openExternal(s); return !!s; }
 
+// Pierwsze okno zajmuje wygodną część ekranu, a potem pamiętamy rozmiar wybrany przez użytkownika.
+function mainSize() {
+  const { width: W, height: H } = screen.getPrimaryDisplay().workAreaSize, s = engine.state.win;
+  if (s?.w > 300 && s.w <= W && s.h <= H) return { width: s.w, height: s.h };
+  return { width: Math.round(Math.min(W * 0.92, Math.max(1080, W * 0.62))), height: Math.round(Math.min(H * 0.94, Math.max(760, H * 0.74))) };
+}
 function showMain(view) {
   if (!win || win.isDestroyed()) {
-    win = new BrowserWindow({ width: 1080, height: 760, minWidth: 720, minHeight: 520, show: false, title: 'Czujka', backgroundColor: '#e9efeb', autoHideMenuBar: true, icon: WIN ? path.join(here, 'build', 'icon.ico') : undefined, webPreferences: prefs });
+    win = new BrowserWindow({ ...mainSize(), minWidth: 420, minHeight: 420, show: false, title: 'Czujka', backgroundColor: '#e9efeb', autoHideMenuBar: true, icon: WIN ? path.join(here, 'build', 'icon.ico') : undefined, webPreferences: prefs });
     harden(win);
-    win.loadFile(ui('index.html'), { hash: view ?? '' });
+    win.loadFile(ui('index.html'), { hash: view ?? '', ...lookQuery() });
     win.once('ready-to-show', () => { win.show(); if (MAC) app.focus({ steal: true }); });
+    let t; win.on('resize', () => { clearTimeout(t); t = setTimeout(() => { if (win.isDestroyed() || win.isMaximized() || win.isFullScreen()) return; const [w, h] = win.getSize(); engine.state.win = { w, h }; engine.stateF.save(5000); }, 500); });
     win.on('close', (e) => { if (!quitting) { e.preventDefault(); win.hide(); if (MAC) app.dock?.hide(); } });
   } else {
     if (view) win.webContents.send('go', view);
@@ -62,7 +73,7 @@ function showPopup(list, at = 0) {
   if (!popup || popup.isDestroyed()) {
     popup = new BrowserWindow({ width: 460, height: 600, minWidth: 380, minHeight: 420, show: false, title: 'Nowa oferta', backgroundColor: '#fafcfa', alwaysOnTop: true, fullscreenable: false, minimizable: false, maximizable: false, autoHideMenuBar: true, icon: WIN ? path.join(here, 'build', 'icon.ico') : undefined, webPreferences: prefs });
     harden(popup);
-    popup.loadFile(ui('popup.html'));
+    popup.loadFile(ui('popup.html'), lookQuery());
     popup.once('ready-to-show', () => { popup.show(); popup.focus(); if (MAC) app.focus({ steal: true }); });
   } else { popup.webContents.send('popup'); popup.show(); popup.focus(); if (MAC) app.focus({ steal: true }); }
 }
@@ -79,7 +90,7 @@ function showToast(list) {
     toast = new BrowserWindow({ ...pos, show: false, frame: false, resizable: false, movable: false, alwaysOnTop: true, skipTaskbar: true, focusable: false, acceptFirstMouse: true, hasShadow: true, transparent: false, backgroundColor: '#0e4b41', webPreferences: prefs });
     if (MAC) toast.setVisibleOnAllWorkspaces(true, { visibleOnFullScreen: true, skipTransformProcessType: true });
     harden(toast);
-    toast.loadFile(ui('toast.html'));
+    toast.loadFile(ui('toast.html'), lookQuery());
     toast.once('ready-to-show', () => toast.showInactive());
   } else { toast.setBounds(pos); toast.webContents.send('toast'); toast.showInactive(); }
 }
@@ -153,7 +164,7 @@ function refreshTray() {
 }
 let pending;
 const send = (ch, ...a) => { for (const w of [win, popup]) if (w && !w.isDestroyed()) w.webContents.send(ch, ...a); };
-function onChanged() { pending ??= setTimeout(() => { pending = null; send('changed'); refreshTray(); }, 250); }
+function onChanged() { pending ??= setTimeout(() => { pending = null; send('changed'); refreshTray(); }, 200); }
 
 /* ---------- start razem z systemem ---------- */
 function applyAutostart() { if (app.isPackaged) try { app.setLoginItemSettings({ openAtLogin: engine.settings.autostart, args: ['--ukryty'] }); } catch (e) { console.error(e); } }
@@ -182,8 +193,8 @@ const handlers = {
   openUrl: (u) => openOutside(str(u)),
   status: (id, st) => { if (['seen', 'saved', 'unsaved', 'hidden', 'opened'].includes(st)) engine.setStatus(id, st); },
   seenAll: () => engine.markAllSeen(),
-  check: () => engine.checkNow(),
-  update: (p) => { engine.update(p ?? {}); if (p && 'autostart' in p) applyAutostart(); },
+  check: () => { engine.checkNow(); },
+  update: (p) => { engine.update(p ?? {}); if (p && 'autostart' in p) applyAutostart(); if (p?.look) applyLook(); },
   setSource: (id, on) => engine.setSource(str(id, 80), !!on), removeSource: (id) => engine.removeSource(id), removePlatform: (id) => engine.removePlatform(id),
   addSite: (u, o) => engine.addSite(str(u, 2000), o ?? {}), importText: (t) => engine.importText(str(t, 200000)),
   acceptFound: (id) => engine.acceptFound(id), ignoreFound: (id) => engine.ignoreFound(id), discover: () => engine.discover(true),
@@ -313,6 +324,7 @@ app.whenReady().then(() => {
   engine.on('notify', notifyOffers);
   engine.on('found', notifyFound);
   engine.on('log', (e) => console.error(e));
+  nativeTheme.themeSource = engine.settings.look.mode;
   tray = new Tray(trayIcon());
   if (!MAC) tray.on('click', () => showMain());
   reviveNotes(); refreshTray(); applyAutostart();

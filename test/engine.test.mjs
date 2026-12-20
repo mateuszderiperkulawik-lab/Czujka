@@ -213,3 +213,14 @@ test('aktualizacje: wersje, pochodzenie pliku, suma kontrolna, sprawdzanie listy
   const e2 = new Engine({ dir, fetchFn: async () => res([]), builtin: { wydanie: 1, sources: [mini()], platforms: [], warnings: [], discovery: [] } }); assert.equal(e2.builtin.wydanie, 7);
   const e3 = new Engine({ dir, fetchFn: async () => res([]), builtin: { wydanie: 9, sources: [mini()], platforms: [], warnings: [], discovery: [] } }); assert.equal(e3.sources().length, 1);
 });
+
+test('„Sprawdź teraz”: postęp, wynik i szacunek dla serwisu, który prosił o przerwę', async () => {
+  let list = items(1); const urls = [];
+  const e = new Engine({ dir: tmp(), gapMs: 0, fetchFn: async (u) => { urls.push(u); return u.includes('c.example') ? res('', { status: 500 }) : res(list); }, builtin: { sources: [mini(), mini({ id: 's2', url: 'https://b.example.com/api' }), mini({ id: 's3', url: 'https://c.example.com/api' })], platforms: [], warnings: [], discovery: [] } });
+  e.settings.discover.on = false; for (const s of e.sources()) await e.poll(s); for (const r of Object.values(e.state.src)) r.lastTry = 0;
+  Object.assign(e.rt('s2'), { limited: true, hold: Date.now() + 1e6, nextAt: Date.now() + 1e6 }); urls.length = 0; list = items(1, 2);
+  e.checkNow(); assert.equal(e.view().status.round.total, 2); assert.equal(e.view().status.round.active, true);
+  for (let i = 0; i < 60 && e.round.active; i++) await new Promise((r) => setTimeout(r, 50));
+  const r = e.view().status.round; assert.deepEqual([r.active, r.done, r.good, r.errors], [false, 2, 1, 1]); assert.ok(!urls.some((u) => u.includes('b.example')));
+  e.checkNow(); assert.equal(e.view().status.round.total, 0); e.stop();
+});

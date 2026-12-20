@@ -1,5 +1,6 @@
 import { $, h, svg, bird, crest, plural, clock, ago, day, call, host, LEVEL } from './lib.js';
 import { qr } from './qr.js';
+import { THEMES, palette, themeOf, isDark, apply } from './theme.js';
 
 let V, page = 'oferty', tab = 'platformy', show = 'dopasowane', cat = '', q = '', open = new Set(), limit = 120, adding = false, draft = null;
 const main = $('#main'), nav = $('#nav');
@@ -7,6 +8,8 @@ const PAGES = { oferty: 'Oferty', strony: 'Strony', ustawienia: 'Ustawienia' };
 
 /* ---------- komunikaty ---------- */
 let infoT;
+// Nowe wpisy podświetlają się raz, gdy pojawią się na liście.
+const shownIds = new Set(); let seenOnce = false;
 function say(t, bad) { const i = $('#info'); i.textContent = t; i.className = 'jest' + (bad ? ' zle' : ''); clearTimeout(infoT); infoT = setTimeout(() => { i.className = ''; }, bad ? 8000 : 4200); }
 const run = async (fn, ok) => { try { const r = await fn(); if (ok) say(typeof ok === 'function' ? ok(r) : ok); return r; } catch (e) { say(e.message.replace(/^Error invoking.*?: /, ''), true); } };
 const act = (name, ...a) => run(() => call(name, ...a));
@@ -28,19 +31,47 @@ for (const ev of ['pointerup', 'pointercancel', 'blur']) addEventListener(ev, ()
 const gearList = (g) => (g ?? []).filter((x) => V.gearNames[x.id]).map((x) => (x.sure ? '' : 'prawdopodobnie ') + V.gearNames[x.id]).join(', ');
 const fits = (o) => o.score >= V.settings.minScore;
 const fresh = () => V.offers.filter((o) => o.status === 'new' && fits(o)).length;
-function drawNav() {
-  const s = V.status, n = fresh();
-  const mood = s.paused ? 'sleep' : n ? 'alert' : 'calm';
-  const line = s.paused ? 'Pilnowanie wstrzymane' : s.offline ? 'Brak internetu. Wrócę do pracy, gdy się pojawi.' : `Pilnuje ${plural(s.watching, 'strony', 'stron', 'stron')}. ${s.lastOk ? `Ostatnio sprawdzone ${ago(s.lastOk)}.` : 'Zaczyna pierwsze sprawdzanie.'}`;
-  const count = { oferty: n, strony: V.found.length };
-  swap(nav, [
-    h('div', { class: 'znak' }, bird(mood), h('div', { class: 'nazwa' }, 'Czujka'), h('div', { class: 'stan' }, line)),
-    ...Object.entries(PAGES).map(([k, t]) => h('button', { class: 'poz', 'aria-current': String(page === k), onclick: () => go(k) }, t, count[k] ? h('span', { class: 'ile' }, count[k]) : null)),
-    h('div', { class: 'dol' },
-      h('button', { disabled: s.paused || s.busy, onclick: () => act('check') }, s.busy ? 'Sprawdzam…' : 'Sprawdź teraz'),
-      h('button', { onclick: () => act('update', { paused: !s.paused }) }, s.paused ? 'Wznów' : 'Wstrzymaj'))]);
+const left = (t) => { const x = Math.max(0, Math.round((t - Date.now()) / 1000)); return x < 60 ? `${x} s` : `${Math.floor(x / 60)} min ${String(x % 60).padStart(2, '0')} s`; };
+const recent = () => { const r = V.status.round; return r && !r.active && Date.now() - r.doneAt < 12000 ? r : null; };
+function result(r) {
+  if (!r.total) return 'Wszystko było sprawdzone przed chwilą.';
+  const bad = r.errors ? ` Bez odpowiedzi: ${r.errors}.` : '';
+  return (r.good ? `Gotowe: ${plural(r.good, 'nowa pasująca oferta', 'nowe pasujące oferty', 'nowych pasujących ofert')}.` : r.fresh ? `Gotowe: ${plural(r.fresh, 'nowa oferta', 'nowe oferty', 'nowych ofert')}, ale słabo pasują.` : 'Gotowe, nic nowego.') + bad;
 }
-function go(p) { if (p !== 'ustawienia') draft = null; if (p === 'znalezione') { page = 'strony'; tab = 'znalezione'; } else if (PAGES[p]) page = p; main.scrollTop = 0; draw(true); main.focus({ preventScroll: true }); }
+// Menu powstaje raz, a potem zmieniamy tylko teksty i pasek. Dzięki temu animacje nie skaczą.
+let N;
+function buildNav() {
+  N = { bird: h('div'), line: h('div', { class: 'stan' }), tabs: {}, label: h('span'), now: h('div', { class: 'teraz', role: 'status' }) };
+  N.check = h('button', { class: 'sprawdz', onclick: () => act('check') }, h('span', { class: 'pas' }), N.label);
+  N.pause = h('button', { onclick: () => act('update', { paused: !V.settings.paused }) });
+  for (const [k, t] of Object.entries(PAGES)) N.tabs[k] = h('button', { class: 'poz', onclick: () => go(k) }, t, h('span', { class: 'ile' }));
+  nav.replaceChildren(h('div', { class: 'znak' }, N.bird, h('div', { class: 'nazwa' }, 'Czujka'), N.line), ...Object.values(N.tabs), h('div', { class: 'dol' }, N.now, N.check, N.pause));
+}
+const text = (el, t) => { if (el.textContent !== t) el.textContent = t; };
+function drawNav() {
+  if (!N) buildNav();
+  const s = V.status, n = fresh(), r = s.round, done = recent();
+  const mood = s.paused ? 'sleep' : r?.active ? 'szuka' : done?.good ? 'radosc' : n ? 'alert' : 'calm';
+  if (N.mood !== mood) { N.mood = mood; N.bird.replaceChildren(bird(mood)); }
+  text(N.line, s.paused ? 'Pilnowanie wstrzymane' : s.offline ? 'Brak internetu. Wrócę do pracy, gdy się pojawi.' : `Pilnuje ${plural(s.watching, 'strony', 'stron', 'stron')}. ${s.lastOk ? `Ostatnio sprawdzone ${ago(s.lastOk)}.` : 'Zaczyna pierwsze sprawdzanie.'}`);
+  for (const [k, b] of Object.entries(N.tabs)) { b.setAttribute('aria-current', String(page === k)); text(b.lastChild, String({ oferty: n, strony: V.found.length }[k] || '')); }
+  N.check.disabled = s.paused || !!r?.active; N.check.classList.toggle('trwa', !!r?.active);
+  N.check.style.setProperty('--ile', r?.active ? Math.max(0.03, r.done / r.total) : 0);
+  text(N.label, r?.active ? `Sprawdzam ${r.done} z ${r.total}` : 'Sprawdź teraz');
+  text(N.now, s.paused || s.offline ? '' : r?.active ? (s.now.length ? 'Teraz: ' + s.now.join(', ') : 'Czekam na kolejną stronę…') : done ? result(done) : s.busy ? 'Teraz: ' + s.now.join(', ') : s.next ? `Następne za ${left(s.next.at)}: ${s.next.name}` : '');
+  N.now.classList.toggle('wynik', !r?.active && !!done);
+  text(N.pause, s.paused ? 'Wznów' : 'Wstrzymaj');
+  const p = $('#stan-ofert'); if (p) { text(p, stateLine()); $('#kropka-ofert').classList.toggle('trwa', !!r?.active || s.busy); }
+}
+function stateLine() {
+  const s = V.status, r = s.round;
+  if (s.paused) return 'Pilnowanie jest wstrzymane. Nowe oferty nie przychodzą.';
+  if (s.offline) return 'Brak internetu.';
+  if (r?.active) return `Sprawdzam strony: ${r.done} z ${r.total}. Nowe oferty: ${r.fresh}.`;
+  if (recent()) return result(recent());
+  return `Sprawdzone ${s.lastOk ? 'o ' + clock(s.lastOk) : 'jeszcze nie'}.${s.next ? ` Następna strona za ${left(s.next.at)}.` : ''}`;
+}
+function go(p) { if (p !== 'ustawienia') { draft = null; if (mine) { mine = null; apply(V.settings.look); } } if (p === 'znalezione') { page = 'strony'; tab = 'znalezione'; } else if (PAGES[p]) page = p; main.scrollTop = 0; draw(true); main.focus({ preventScroll: true }); }
 
 /* ---------- oferty ---------- */
 const pressed = (cur, opts, set) => h('div', { class: 'zakladki', role: 'group' }, opts.map(([k, t]) => h('button', { 'aria-pressed': String(cur === k), onclick: () => { set(k); draw(true); } }, t)));
@@ -53,6 +84,7 @@ function offersPage() {
   for (const o of all.slice(0, limit)) { const d = day(o.foundAt); (groups.get(d) ?? groups.set(d, []).get(d)).push(o); }
   return [
     h('div', { class: 'naglowek' }, h('h1', {}, fresh() ? plural(fresh(), 'nowa oferta', 'nowe oferty', 'nowych ofert') : 'Oferty'), fresh() ? h('button', { onclick: () => act('seenAll') }, 'Oznacz jako przejrzane') : null),
+    h('div', { class: 'pasek-stanu' }, h('span', { class: 'kropka', id: 'kropka-ofert' }), h('span', { id: 'stan-ofert' })),
     updateBox(), !V.settings.welcomed && welcome(),
     h('div', { class: 'pasek' }, pressed(show, [['dopasowane', 'Dopasowane'], ['wszystkie', 'Wszystkie'], ['zapisane', 'Zapisane']], (k) => { show = k; limit = 120; }), catSelect(),
       h('input', { type: 'search', id: 'szukaj', placeholder: 'Szukaj w ofertach', value: q, oninput: (e) => { q = e.target.value; draw(true); } })),
@@ -70,7 +102,7 @@ function offerRow(o) {
   const isOpen = open.has(o.id);
   const toggle = () => { isOpen ? open.delete(o.id) : open.add(o.id); if (o.status === 'new') { o.status = 'seen'; call('status', o.id, 'seen'); } draw(true); };
   const note = o.warn[0] ? h('span', { class: 'warn' }, ' Uwaga: ' + o.warn[0]) : null;
-  return h('article', { class: `wpis ${o.status === 'new' ? 'nowy' : ''} ${o.status === 'opened' ? 'otwarta' : ''} ${isOpen ? 'rozwin' : ''}` },
+  return h('article', { class: `wpis ${o.status === 'new' ? 'nowy' : ''} ${!shownIds.has(o.id) && seenOnce ? 'swieza' : ''} ${o.status === 'opened' ? 'otwarta' : ''} ${isOpen ? 'rozwin' : ''}` },
     h('time', { class: 'godz' }, clock(o.foundAt)), crest(o.level),
     h('div', {}, h('button', { class: 'tyt', 'aria-expanded': String(isOpen), onclick: toggle }, o.title),
       h('p', { class: 'meta' }, o.pay && h('b', {}, o.pay + ', '), o.sourceName, o.location ? `, ${o.location}` : '', o.gear?.length ? `. Sprzęt: ${gearList(o.gear)}.` : '', note)),
@@ -142,7 +174,7 @@ function watched() {
   return [h('p', { class: 'quiet pasek' }, 'Te strony Czujka sprawdza sama, bez logowania i bez AI.'),
     h('div', { class: 'lista' }, l.map((s) => h('article', { class: 'poz-l' },
       h('div', {}, h('h3', {}, h('button', { class: 'link', onclick: () => act('openUrl', s.homepage) }, s.name)), s.note && h('p', {}, s.note),
-        h('p', { class: 'male quiet' }, `${V.categories[s.category]}. Co ${s.everyMin} min. `, !s.on ? (s.off ? 'Wyłączone.' : 'Wyłączony cały rodzaj pracy.') : s.error ? h('span', { class: 'warn' }, s.error) : s.lastOk ? `Sprawdzone ${ago(s.lastOk)}.` : 'Czeka na pierwsze sprawdzenie.', s.origin !== 'builtin' && [' ', h('button', { class: 'link', onclick: () => act('removeSource', s.id) }, 'Usuń')])),
+        h('p', { class: 'male quiet' }, s.busy && h('span', { class: 'kropka trwa' }), s.busy ? 'Sprawdzam… ' : '', `${V.categories[s.category]}. Co ${s.everyMin} min. `, !s.on ? (s.off ? 'Wyłączone.' : 'Wyłączony cały rodzaj pracy.') : s.error ? h('span', { class: 'warn' }, s.error) : s.lastOk ? `Sprawdzone ${ago(s.lastOk)}, następne o ${clock(s.nextAt)}.` : 'Czeka na pierwsze sprawdzenie.', s.origin !== 'builtin' && [' ', h('button', { class: 'link', onclick: () => act('removeSource', s.id) }, 'Usuń')])),
       h('div', { class: 'prawo' }, h('input', { type: 'checkbox', checked: !s.off, ariaLabel: `Pilnuj: ${s.name}`, onchange: (e) => act('setSource', s.id, e.target.checked) })))))];
 }
 function foundList() {
@@ -171,6 +203,7 @@ function settingsPage() {
   const topic = h('input', { type: 'text', id: 'kanal', value: s.phone.topic, ariaLabel: 'Nazwa kanału' });
   return [
     h('div', { class: 'naglowek' }, h('h1', {}, 'Ustawienia')), updateBox(),
+    h('h2', {}, 'Wygląd'), lookBox(),
     h('h2', {}, 'Powiadomienia'), h('div', { class: 'ust' },
       field('O czym powiadamiać', null, h('select', { ariaLabel: 'O czym powiadamiać', onchange: (e) => up({ minScore: Number(e.target.value), phone: { minScore: Number(e.target.value) } }) }, mins.map(([v, t]) => h('option', { value: v, selected: v === cur }, t)))),
       field('Wygląd', a.systemBroken ? 'System odrzucił zwykłe powiadomienie, dlatego Czujka używa własnego okienka.' : 'Kliknięcie powiadomienia otwiera okienko oferty z linkiem do zadania.', h('select', { ariaLabel: 'Wygląd powiadomień', onchange: (e) => up({ notify: e.target.value }) }, [['system', 'Powiadomienia systemowe'], ['window', 'Okienko Czujki w rogu ekranu'], ['both', 'Jedno i drugie']].map(([v, t]) => h('option', { value: v, selected: s.notify === v }, t)))),
@@ -208,6 +241,34 @@ function settingsPage() {
   ];
 }
 
+/* ---------- wygląd ---------- */
+const setLook = (p) => { if (p.theme) mine = null; apply({ ...V.settings.look, ...p }); V.settings.look = { ...V.settings.look, ...p }; return act('update', { look: p }); };
+function themeCard(id, t) {
+  const p = palette(t, isDark()), L = V.settings.look;
+  const card = h('div', { class: 'kartka' }, h('i'), h('i'), h('i')), box = h('div', { class: 'podglad' }, h('div'), card), b = bird('calm');
+  box.style.background = p.mgla; box.firstChild.style.cssText = `background:${p.zielen};display:grid`; card.style.background = p.papier;
+  [p.tusz, p.cichy, p.fiolet].forEach((c, i) => { card.children[i].style.background = c; });
+  for (const k of ['grzbiet', 'brzuch', 'ogon']) b.style.setProperty('--ptak-' + k, p['ptak-' + k]);
+  box.firstChild.append(b);
+  return h('button', { class: 'motyw', 'aria-pressed': String(L.theme === id), onclick: () => setLook({ theme: id }) }, box, h('b', {}, t.name));
+}
+let mine = null;
+function lookBox() {
+  const L = V.settings.look, cur = themeOf(L), own = L.custom.find((c) => c.id === L.theme);
+  mine ??= { name: own?.name ?? '', bok: cur.bok, tlo: cur.tlo, akcent: cur.akcent };
+  const preview = () => apply({ theme: 'proba', custom: [{ id: 'proba', ...mine }] });
+  const color = (k, t) => h('label', {}, t, h('input', { type: 'color', value: mine[k], oninput: (e) => { mine[k] = e.target.value; preview(); } }));
+  const save = (id) => { const c = { id, name: mine.name.trim() || 'Mój motyw', bok: mine.bok, tlo: mine.tlo, akcent: mine.akcent }; mine = null; say('Zapisano motyw.'); return setLook({ theme: id, custom: [...L.custom.filter((x) => x.id !== id), c] }); };
+  return h('div', { class: 'ust' },
+    h('div', { class: 'pole szer' }, h('div', { class: 'et' }, 'Motyw'), h('div', { class: 'motywy' }, Object.entries(THEMES).map(([k, t]) => themeCard(k, t)), L.custom.map((t) => themeCard(t.id, t)))),
+    field('Jasny czy ciemny', null, pressed(L.mode, [['system', 'Jak w systemie'], ['light', 'Jasny'], ['dark', 'Ciemny']], (k) => setLook({ mode: k }))),
+    field('Wielkość', 'Czujka sama dopasowuje się do okna. Tu możesz ją dodatkowo zmniejszyć albo powiększyć.', pressed(String(L.size), [['0.85', 'Mniejsza'], ['1', 'Zwykła'], ['1.2', 'Większa'], ['1.4', 'Największa']], (k) => setLook({ size: Number(k) }))),
+    field('Własne kolory', 'Wybierz trzy kolory, a resztę Czujka dobierze tak, żeby tekst był czytelny.', h('div', { class: 'wlasny' }, color('bok', 'Menu'), color('tlo', 'Tło'), color('akcent', 'Przyciski'),
+      h('label', {}, 'Nazwa', h('input', { type: 'text', value: mine.name, maxLength: 30, placeholder: 'Mój motyw', oninput: (e) => { mine.name = e.target.value; } })),
+      h('button', { class: 'main', disabled: L.custom.length >= 12, onclick: () => save('wlasny-' + Date.now().toString(36)) }, 'Zapisz jako nowy'),
+      own && h('button', { onclick: () => save(own.id) }, 'Zapisz zmiany'), own && h('button', { onclick: () => { mine = null; setLook({ theme: 'czajka', custom: L.custom.filter((x) => x.id !== own.id) }); } }, 'Usuń ten motyw')), true));
+}
+
 /* ---------- rysowanie ---------- */
 function draw(force) {
   if (!force && pressing) { waiting = true; return; }
@@ -218,14 +279,15 @@ function draw(force) {
   const id = f?.id, sel = id === 'szukaj' || id === 'adres' ? [f.selectionStart, f.value] : null, top = main.scrollTop;
   const typed = ['klucz', 'kanal'].map((i) => document.getElementById(i)).filter((e) => e && e.value !== e.defaultValue && e.dataset.w).map((e) => [e.id, e.value]);
   if (!swap(main, { oferty: offersPage, strony: sitesPage, ustawienia: settingsPage }[page]().filter(Boolean))) return;
+  drawNav();
   for (const [i, v] of typed) { const e = document.getElementById(i); if (e) { e.value = v; e.dataset.w = 1; } }
   main.scrollTop = top;
   if (sel) { const e = document.getElementById(id); if (e) { if (id === 'adres' && !e.value) e.value = adding ? sel[1] : ''; e.focus(); e.setSelectionRange(sel[0], sel[0]); } }
 }
-async function load() { V = await call('view'); draw(); }
+async function load() { V = await call('view'); draw(); setTimeout(() => { for (const o of V.offers) shownIds.add(o.id); seenOnce = true; }, 4200); }
 main.addEventListener('input', (e) => { if (['klucz', 'kanal'].includes(e.target.id)) e.target.dataset.w = 1; });
 window.czujka.on('changed', load);
 window.czujka.on('go', async (p) => { V = await call('view'); go(p); });
-setInterval(() => V && drawNav(), 30000);
-V = await call('view');
+setInterval(() => { if (V && !document.hidden) drawNav(); }, 1000);
+V = await call('view'); for (const o of V.offers) shownIds.add(o.id); seenOnce = true;
 go(location.hash.slice(1) || 'oferty');

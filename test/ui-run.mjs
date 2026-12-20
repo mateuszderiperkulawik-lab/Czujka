@@ -36,7 +36,17 @@ await go('ustawienia'); await shot(win, '7-ustawienia'); await js(`document.quer
 const good = e.state.offers.filter((o) => o.score > 70).slice(-3); showPopup([e.state.offers.at(-1), ...good]); await wait(900); await shot(windows().popup, '10-popup');
 await js(`document.querySelectorAll('.gora button')[1].click()`, windows().popup); await shot(windows().popup, '11-popup');
 showToast(good); await wait(900); await shot(windows().toast, '12-toast');
-win.setSize(740, 620); await go('oferty'); await shot(win, '13-waskie'); e.update({ paused: true }); await wait(500); await shot(win, '14-pauza');
+// Runda „Sprawdź teraz” z udawaną siecią: po drodze robimy zdjęcie postępu i sprawdzamy wynik.
+await go('oferty'); for (const r of Object.values(e.state.src)) { r.lastTry = 0; r.hold = 0; }
+e.gapMs = 60; e.fetchFn = async () => { await wait(350 + Math.random() * 700); return new Response('[]'); };
+await js(`document.querySelector('.sprawdz').click()`); await wait(1900); await shot(win, '20-runda'); console.log('RUNDA W TRAKCIE', await js(`document.querySelector('.sprawdz').textContent + ' | ' + document.querySelector('.teraz').textContent`));
+for (let i = 0; i < 100 && e.round.active; i++) await wait(400); await wait(500); console.log('RUNDA KONIEC', JSON.stringify(e.view().status.round), await js(`document.querySelector('.teraz').textContent`));
+e.round = null; for (const [id, r] of Object.entries(e.state.src)) if (r.fails) Object.assign(r, { fails: 0, error: '', lastOk: now });
+for (const [w, hh] of [[430, 640], [740, 620], [1500, 940]]) { win.setSize(w, hh); await wait(500); await go('oferty'); await shot(win, `21-${w}-oferty`); await go('strony', 'Polecane'); await shot(win, `21-${w}-strony`); console.log(w, await js(`document.documentElement.dataset.uklad + ' ' + getComputedStyle(document.documentElement).fontSize + ' przewijanie w bok: ' + (document.querySelector('#main').scrollWidth - document.querySelector('#main').clientWidth)`)); }
+win.setSize(1080, 760); await go('ustawienia'); await shot(win, '22-wyglad');
+for (const t of ['zimorodek', 'kanarek', 'papuga', 'kontrast']) { await js(`[...document.querySelectorAll('.motyw')].find(b=>b.textContent.toLowerCase().includes('${t}')).click()`); await wait(400); await go('oferty'); await shot(win, '23-' + t); await go('ustawienia'); }
+await js(`(()=>{const c=document.querySelectorAll('input[type=color]'); const set=(i,v)=>{c[i].value=v;c[i].dispatchEvent(new Event('input',{bubbles:true}))}; set(0,'#ffcc00'); set(1,'#ffff66'); set(2,'#ffee00')})()`); await wait(300); await js(`[...document.querySelectorAll('.wlasny button')][0].click()`); await wait(600); await shot(win, '24-wlasny'); console.log('WLASNY', JSON.stringify(e.settings.look));
+e.update({ paused: true }); await wait(500); await shot(win, '14-pauza');
 await go('oferty'); const b1 = await js(`window.__b = document.querySelector('#nav button.poz'); 1`); e.emit('changed'); await wait(500); console.log('PRZYCISK STABILNY', await js(`window.__b === document.querySelector('#nav button.poz')`));
 console.log('BLEDY', JSON.stringify(errs)); console.log('WIDOK', JSON.stringify(e.view().status));
 app.exit(0);
