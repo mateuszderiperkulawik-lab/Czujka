@@ -1,6 +1,7 @@
 // Ocena dopasowania 0–100. Liczona na komputerze, bez AI i bez kosztów.
 import { fold } from './text.js';
-import { findGear, missingGear, gearText } from './gear.js';
+import { GEAR, findGear, missingGear } from './gear.js';
+import { m } from '../ui/i18n.js';
 
 export const CATEGORIES = { surveys: 'Badania i ankiety', ai: 'Trenowanie AI', gigs: 'Zlecenia', testing: 'Testowanie' };
 
@@ -68,7 +69,7 @@ export function scoreOffer(item, src, { profile = DEFAULT_PROFILE, warnings = WA
   const why = [], against = [], warn = [];
   let s = 38 + (src.bonus ?? 0);
 
-  for (const w of profile.block ?? []) if (hasWord(all, w)) return { score: 0, level: 'none', why: [], against: [`Blokowane słowo: ${w}`], warn: [], pay: item.pay || findPay(item.title), gear: [] };
+  for (const w of profile.block ?? []) if (hasWord(all, w)) return { score: 0, level: 'none', why: [], against: [m('Blokowane słowo: {x}', { x: w })], warn: [], pay: item.pay || findPay(item.title), gear: [] };
 
   const inTitle = [], inText = [];
   const skip = new Set(src.skipBoost ?? []);
@@ -79,47 +80,47 @@ export function scoreOffer(item, src, { profile = DEFAULT_PROFILE, warnings = WA
     else { const r = re(w)?.exec(rest); if (r) inText.push(r[0].trim().replace(/^[^a-z0-9]+/, '')); }
   }
   const show = (l) => [...new Set(l)].filter((w, i, a) => !a.some((x, j) => j !== i && x.toLowerCase().includes(w.toLowerCase()) && x.length > w.length)).slice(0, 3).join(', ');
-  if (inTitle.length) { s += Math.min(34, 20 + 7 * (inTitle.length - 1)); why.push('W tytule: ' + show(inTitle)); }
-  if (inText.length) { s += Math.min(14, 5 * inText.length); why.push('W opisie: ' + show(inText)); }
+  if (inTitle.length) { s += Math.min(34, 20 + 7 * (inTitle.length - 1)); why.push(m('W tytule: {x}', { x: show(inTitle) })); }
+  if (inText.length) { s += Math.min(14, 5 * inText.length); why.push(m('W opisie: {x}', { x: show(inText) })); }
 
   const tPol = isPolish(title, item.title, src.adapter === 'freelancer'), restPol = PL_LANG.test(rest) || PL_PLACE.test(rest);
   const here = PL_PLACE.test(title) || (src.lang !== 'pl' && PL_PLACE.test(loc));
-  const foreign = TITLE_LANG.test(title) && !tPol;
-  if (tPol) { s += 22; why.push('Dla osób mówiących po polsku'); }
-  else if (here && !foreign) { s += 14; why.push('Przyjmuje osoby z Polski'); }
+  const foreign = TITLE_LANG.test(title) && (src.lang === 'pl' || !tPol);
+  if (tPol) { s += 22; why.push(m('Dla osób mówiących po polsku')); }
+  else if (here && !foreign) { s += 14; why.push(m('Przyjmuje osoby z Polski')); }
   else if (src.lang === 'pl') s += 8;
-  else if (restPol) { s += 8; why.push('Opis wspomina o Polsce'); }
+  else if (restPol) { s += 8; why.push(m('Opis wspomina o Polsce')); }
 
-  if (foreign) { s -= 60; against.push('Wymaga innego języka'); }
-  else if (src.lang !== 'pl' && !tPol && !restPol && OTHER_LANG.test(rest)) { s -= 14; against.push('Może wymagać innego języka'); }
-  if (!tPol && !PL_PLACE.test(title) && src.lang !== 'pl' && ABROAD.test(title)) { s -= 34; against.push('Dotyczy innego kraju'); }
-  if (GHOST.test(title) && !FIXING.test(title)) { s -= 30; against.push('Wygląda na pisanie cudzej pracy na studia'); }
-  if (US_ONLY.test(title) || (US_ONLY.test(rest) && !restPol)) { s -= 45; against.push('Tylko dla osób z innych krajów'); }
+  if (foreign) { s -= 60; against.push(m('Wymaga innego języka')); }
+  else if (src.lang !== 'pl' && !tPol && !restPol && OTHER_LANG.test(rest)) { s -= 14; against.push(m('Może wymagać innego języka')); }
+  if (!tPol && !PL_PLACE.test(title) && src.lang !== 'pl' && ABROAD.test(title)) { s -= 34; against.push(m('Dotyczy innego kraju')); }
+  if (GHOST.test(title) && !FIXING.test(title)) { s -= 30; against.push(m('Wygląda na pisanie cudzej pracy na studia')); }
+  if (US_ONLY.test(title) || (US_ONLY.test(rest) && !restPol)) { s -= 45; against.push(m('Tylko dla osób z innych krajów')); }
   else if (loc && !PL_PLACE.test(loc)) {
     if (OPEN_LOC.test(loc)) s += 5;
-    else if (loc.replace(NO_PLACE, '')) { s -= tPol ? 18 : 46; against.push('Miejsce: ' + item.location.slice(0, 60)); }
+    else if (loc.replace(NO_PLACE, '')) { s -= tPol ? 18 : 46; against.push(m('Miejsce: {x}', { x: item.location.slice(0, 60) })); }
   }
-  if (PARTTIME.test(all)) { s += 5; } else if (FULLTIME.test(all)) { s -= 22; against.push('Pełny etat'); }
-  if (SPECIAL.test(title)) { s -= 24; against.push('Wymaga specjalisty'); }
-  else if (BUILD.test(title)) { s -= 18; against.push('To praca dla programisty lub projektanta'); }
-  if (SEEKER.test(title)) { s -= 60; against.push('To ktoś szuka pracy, a nie zleca'); }
+  if (PARTTIME.test(all)) { s += 5; } else if (FULLTIME.test(all)) { s -= 22; against.push(m('Pełny etat')); }
+  if (SPECIAL.test(title)) { s -= 24; against.push(m('Wymaga specjalisty')); }
+  else if (BUILD.test(title)) { s -= 18; against.push(m('To praca dla programisty lub projektanta')); }
+  if (SEEKER.test(title)) { s -= 60; against.push(m('To ktoś szuka pracy, a nie zleca')); }
   if (REMOTE.test(all)) s += 3;
-  if (FAST.test(title)) { s += 5; why.push('Szybkie zadanie'); }
+  if (FAST.test(title)) { s += 5; why.push(m('Szybkie zadanie')); }
 
   const pay = item.pay || findPay(item.title) || findPay(item.text);
-  if (pay) { s += 6; why.push('Podana stawka'); }
+  if (pay) { s += 6; why.push(m('Podana stawka')); }
 
   for (const w of warnings) { w.f ??= fold(w.pattern); if (w.f && all.includes(w.f) && !warn.includes(w.reason)) warn.push(w.reason); }
   if (warn.length) s -= 18 + 14 * warn.length;
   for (const a of item.adj ?? []) { s += a.d; (a.d < 0 ? against : why).push(a.t); }
 
-  const gear = item.gear?.length ? item.gear : findGear(item.title, item.text), lack = missingGear(gear, have);
-  if (lack.length) { const sure = lack.some((g) => g.sure); s -= sure ? 28 : 10; against.push((sure ? 'Wymaga sprzętu, którego nie masz: ' : 'Może wymagać sprzętu, którego nie masz: ') + gearText(lack)); }
+  const found = (item.gear?.length ? item.gear : findGear(item.title, item.text, src.gearOnly)).map(({ id, sure }) => ({ id, sure })), lack = missingGear(found, have), gear = found.map((g) => (lack.includes(g) ? { ...g, lack: true } : g));
+  if (lack.length) { const sure = lack.some((g) => g.sure); s -= sure ? 28 : 10; const x = lack.map((g) => m(GEAR[g.id])); against.push(sure ? m('Wymaga sprzętu, którego nie masz: {x}', { x }) : m('Może wymagać sprzętu, którego nie masz: {x}', { x })); }
 
   const l = learnDelta(item, src, learn);
-  if (Math.abs(l) >= 3) { s += l; (l > 0 ? why : against).push(l > 0 ? 'Podobne do ofert, które otwierasz' : 'Podobne do ofert, które ukrywasz'); }
+  if (Math.abs(l) >= 3) { s += l; (l > 0 ? why : against).push(l > 0 ? m('Podobne do ofert, które otwierasz') : m('Podobne do ofert, które ukrywasz')); }
 
-  if (!src.full && item.date && now - item.date > 14 * 864e5) { s -= 12; against.push('Ogłoszenie ma ponad dwa tygodnie'); }
+  if (!src.full && item.date && now - item.date > 14 * 864e5) { s -= 12; against.push(m('Ogłoszenie ma ponad dwa tygodnie')); }
 
   const score = Math.max(0, Math.min(100, Math.round(s)));
   return { score, level: levelOf(score), why, against, warn, pay, gear };

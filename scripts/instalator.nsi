@@ -13,20 +13,21 @@ SetCompressorDictSize 64
 BrandingText "Czujka ${WERSJA}"
 VIProductVersion "${WERSJA}.0"
 VIAddVersionKey /LANG=1045 "ProductName" "Czujka"
-VIAddVersionKey /LANG=1045 "FileDescription" "Instalator aplikacji Czujka"
+VIAddVersionKey /LANG=1045 "FileDescription" "Czujka Setup"
 VIAddVersionKey /LANG=1045 "FileVersion" "${WERSJA}"
 VIAddVersionKey /LANG=1045 "LegalCopyright" "Czujka"
 !define MUI_ICON "${IKONA}"
 !define MUI_UNICON "${IKONA}"
-!define MUI_FINISHPAGE_TITLE "Czujka jest zainstalowana"
-!define MUI_FINISHPAGE_TEXT "Aplikacja działa w tle także po zamknięciu okna. Znajdziesz ją przy zegarze, czasem pod strzałką."
+; Teksty w 8 językach składa scripts/package.sh z plików i18n/. Instalator wybiera język systemu.
+!define MUI_FINISHPAGE_TITLE "$(TYTUL)"
+!define MUI_FINISHPAGE_TEXT "$(OPIS)"
 !define MUI_FINISHPAGE_RUN "$INSTDIR\Czujka.exe"
-!define MUI_FINISHPAGE_RUN_TEXT "Uruchom Czujkę"
+!define MUI_FINISHPAGE_RUN_TEXT "$(URUCHOM)"
 !insertmacro MUI_PAGE_INSTFILES
 !insertmacro MUI_PAGE_FINISH
 !insertmacro MUI_UNPAGE_CONFIRM
 !insertmacro MUI_UNPAGE_INSTFILES
-!insertmacro MUI_LANGUAGE "Polish"
+!include "${JEZYKI}"
 !define ODINST "Software\Microsoft\Windows\CurrentVersion\Uninstall\Czujka"
 
 !macro Zamknij
@@ -70,7 +71,7 @@ Section "Uninstall"
   DeleteRegKey HKCU "${ODINST}"
   DeleteRegValue HKCU "Software\Microsoft\Windows\CurrentVersion\Run" "pl.czujka.app"
   DeleteRegValue HKCU "Software\Microsoft\Windows\CurrentVersion\Run" "electron.app.Czujka"
-  MessageBox MB_YESNO|MB_DEFBUTTON2 "Usunąć też zapisane oferty i ustawienia?" /SD IDNO IDNO koniec
+  MessageBox MB_YESNO|MB_DEFBUTTON2 "$(USUNAC)" /SD IDNO IDNO koniec
     RMDir /r "$APPDATA\Czujka"
   koniec:
 SectionEnd

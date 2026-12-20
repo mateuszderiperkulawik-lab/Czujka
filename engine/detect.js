@@ -1,4 +1,5 @@
 // Sprawdza dowolny adres i ustala, czy i jak Czujka może go pilnować.
+import { Msg } from '../ui/i18n.js';
 import { parse as parseHtml } from 'node-html-parser';
 import { getText } from './fetch.js';
 import { parseFeed, parseLinks } from './parse.js';
@@ -57,7 +58,7 @@ export async function detectSource(input, { fetchFn, renderFn, origin = 'user' }
   let url = String(input).trim();
   if (!/^https?:\/\//i.test(url)) url = 'https://' + url;
   url = safeUrl(url);
-  if (!url || !isPublicHost(url)) throw new Error('To nie wygląda na adres strony. Wklej pełny adres, np. https://przyklad.pl/oferty');
+  if (!url || !isPublicHost(url)) throw new Msg('To nie wygląda na adres strony. Wklej pełny adres, np. https://przyklad.pl/oferty');
   const board = boardFrom(url);
   if (board) {
     const r = await getText(board.url, { fetchFn });

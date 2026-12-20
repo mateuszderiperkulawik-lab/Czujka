@@ -7,7 +7,7 @@ mkdir -p "${OUT:-wydanie}"; OUT=$(cd "${OUT:-wydanie}" && pwd); S=$(mktemp -d); 
 trap 'rm -rf "$S" "$W"' EXIT
 VER=$(node -p "require('./package.json').version")
 node scripts/build-data.mjs
-cp -r main.js preload.cjs engine ui data "$S/"; mkdir "$S/build"; cp build/icon.png build/icon.ico build/tray*.png "$S/build/"
+cp -r main.js preload.cjs engine ui data i18n "$S/"; mkdir "$S/build"; cp build/icon.png build/icon.ico build/tray*.png "$S/build/"
 node -e "const p=require('./package.json');delete p.devDependencies;delete p.scripts;delete p.dependencies['qrcode-generator'];require('fs').writeFileSync('$S/package.json',JSON.stringify(p,null,1))"
 (cd "$S" && npm i --omit=dev --no-audit --no-fund --no-package-lock >/dev/null 2>&1)
 if [ -z "$SKIP_MAC" ]; then
@@ -30,9 +30,10 @@ if [ -z "$SKIP_WIN" ]; then
 {"appId":"pl.czujka.app","productName":"Czujka","electronVersion":"$(node -p "require('./node_modules/electron/package.json').version")","directories":{"output":"$W/win","buildResources":"$PWD/build"},"files":["**/*"],"asar":true,"npmRebuild":false,"electronLanguages":["pl","en-US"],"publish":null,"win":{"target":[{"target":"dir","arch":["x64"]}],"icon":"$PWD/build/icon.ico"}}
 J
   npx electron-builder --win dir --projectDir "$S" --config "$W/eb.json" > "$W/eb.log" 2>&1 || { tail -20 "$W/eb.log"; exit 1; }
+  node scripts/i18n.mjs instalator "$W/jezyki.nsh"
   MK=$(command -v makensis || true); X=()
   if [ -z "$MK" ]; then N=$(echo ~/.cache/electron-builder/nsis-3.0.4.1/*/); export NSISDIR=$N; MK="$N/linux/makensis"; fi
   P=$(ls -d ~/.cache/electron-builder/nsis-resources-3.4.1/*/plugins/x86-unicode 2>/dev/null | head -1 || true); [ -n "$P" ] && X=(-DWTYCZKI="$P")
-  "$MK" -V2 -INPUTCHARSET UTF8 "${X[@]}" -DWYNIK="$OUT/Czujka-Windows.exe" -DWERSJA="$VER" -DIKONA="$PWD/build/icon.ico" -DPLIKI="$W/win/win-unpacked" scripts/instalator.nsi
+  "$MK" -V2 -INPUTCHARSET UTF8 "${X[@]}" -DWYNIK="$OUT/Czujka-Windows.exe" -DWERSJA="$VER" -DJEZYKI="$W/jezyki.nsh" -DIKONA="$PWD/build/icon.ico" -DPLIKI="$W/win/win-unpacked" scripts/instalator.nsi
 fi
 (cd "$OUT" && { command -v sha256sum >/dev/null && sha256sum Czujka-* || shasum -a 256 Czujka-*; })

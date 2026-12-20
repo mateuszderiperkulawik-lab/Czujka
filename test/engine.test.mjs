@@ -7,6 +7,8 @@ import { scoreOffer, findPay, DEFAULT_PROFILE } from '../engine/score.js';
 import { boardFrom, detectSource, isPublicHost } from '../engine/detect.js';
 import { listed, mentions } from '../engine/discover.js';
 
+import { makeT, LANGS } from '../ui/i18n.js';
+const PL = makeT('pl'), P = (x) => PL.pay(x), tx = (l) => l.map((x) => PL(x));
 const D = (f) => JSON.parse(fs.readFileSync(new URL('../data/' + f, import.meta.url)));
 const SRC = Object.fromEntries(D('zrodla.json').map((s) => [s.id, s])), WARN = D('ostrzezenia.json');
 // Useme blokuje czytniki, więc nie ma go w aplikacji, ale jego układ strony dobrze sprawdza odczyt HTML.
@@ -18,26 +20,26 @@ const res = (body, { status = 200, headers = {} } = {}) => new Response(status =
 
 test('adaptery rozumieją prawdziwe próbki', () => {
   const lev = parseSource(JSON.stringify([{ id: 'a', text: 'Paid Online User Research Survey Polish Native Speakers', createdAt: 1796306370106, country: 'PL', categories: { commitment: 'Freelance / Independent Contractor', location: 'Poland', allLocations: ['Poland'] }, salaryRange: { currency: 'USD', interval: 'one-time', min: 27, max: 27 }, hostedUrl: 'https://jobs.eu.lever.co/lionbridge/a' }]), SRC['lever-lionbridge-poland']);
-  assert.equal(lev[0].pay, '27 $ jednorazowo'); assert.equal(lev[0].location, 'Polska'); assert.equal(lev[0].date, 1796306370106);
+  assert.equal(P(lev[0].pay), '27 $ jednorazowo'); assert.equal(lev[0].location, 'Polska'); assert.equal(lev[0].date, 1796306370106);
   const fl = parseSource(JSON.stringify({ result: { projects: [{ id: 1, title: 'Proofread Business Word Document', seo_url: 'business-writing/Proofread', type: 'hourly', budget: { minimum: 750, maximum: 1250 }, currency: { code: 'INR', exchange_rate: 0.010833 }, time_submitted: 1797767353, language: 'en' }] } }), SRC['freelancer-proofreading-annotation']);
-  assert.equal(fl[0].pay, '8,1–14 $ / h'); assert.equal(fl[0].date, 1797767353000); assert.equal(fl[0].url, 'https://www.freelancer.com/projects/business-writing/Proofread');
+  assert.equal(P(fl[0].pay), '8,1–14 $ / h'); assert.equal(fl[0].date, 1797767353000); assert.equal(fl[0].url, 'https://www.freelancer.com/projects/business-writing/Proofread');
   const olx = parseSource(JSON.stringify({ data: [{ id: 1, title: 'Partner handlowy', url: 'https://www.olx.pl/a', created_time: iso(1), params: [{ key: 'remuneration_system', value: { key: 'commission_only' } }] }, { id: 2, title: 'Wprowadzanie danych', url: 'https://www.olx.pl/b', created_time: iso(1), description: '<p>Praca</p>', params: [{ key: 'salary', value: { from: 2000, to: 4000, currency: 'PLN', type: 'monthly' } }] }] }), SRC['olx-dodatkowa-zdalna']);
-  assert.equal(olx.length, 1); assert.equal(olx[0].pay, '2000–4000 zł / mies.');
+  assert.equal(olx.length, 1); assert.equal(P(olx[0].pay), '2000–4000 zł / mies.');
   const ut = parseSource(JSON.stringify([{ id: 1, slug: 'es', title: 'X [España]', state: 'published', countries: ['Spain'] }, { id: 2, slug: 'pl', title: 'Game test', state: 'published', published_at: iso(2), countries: ['Poland', 'Spain'], content: 'Earn $15' }, { id: 3, slug: 'old', title: 'Game', state: 'archived', countries: ['Poland'] }]), SRC['utest-projects']);
   assert.deepEqual(ut.map((x) => x.url), ['https://www.utest.com/projects/pl']);
   const wk = parseSource(JSON.stringify({ jobs: [{ title: 'Polish Game Tester', shortcode: 'A', url: 'https://apply.workable.com/j/A', published_on: '2026-12-18', country: 'France', telecommuting: true }, { title: 'Polish Game Tester', shortcode: 'B', url: 'https://apply.workable.com/j/B', published_on: '2026-12-18', country: 'Poland', telecommuting: true }] }), SRC['workable-side-lqa']);
   assert.equal(wk.length, 1); assert.equal(wk[0].url, 'https://apply.workable.com/j/B'); assert.equal(wk[0].location, 'Polska');
   const hi = parseSource(JSON.stringify({ jobs: [{ guid: 'https://himalayas.app/a', title: 'AI Trainer', employmentType: 'Contractor', pubDate: 1796293147, locationRestrictions: [], minSalary: 20, maxSalary: 40, currency: 'USD', salaryPeriod: 'hourly' }, { guid: 'https://himalayas.app/b', title: 'B', employmentType: 'Contractor', locationRestrictions: ['India'] }] }), SRC['himalayas-ai-trainer']);
-  assert.equal(hi.length, 1); assert.equal(hi[0].pay, '20–40 $ / h');
+  assert.equal(hi.length, 1); assert.equal(P(hi[0].pay), '20–40 $ / h');
 });
 
 test('strony HTML: Useme, aitrainer, User Interviews', () => {
   const us = parseSource(`<main><article><a href="/pl/jobs/category/x,1/">Copywriting</a><h2><a href="/pl/jobs/korekta-ksiazki,148816/">Korekta językowa książki dla dzieci</a></h2><p>Szukam korektora…</p><div title="Budżet">300,00 PLN</div><span>Znika za 8 dni</span></article></main>`, SRC['useme-copywriting']);
-  assert.equal(us[0].url, 'https://useme.com/pl/jobs/korekta-ksiazki,148816/'); assert.equal(us[0].pay, '300,00 PLN'); assert.match(us[0].title, /^Korekta/);
+  assert.equal(us[0].url, 'https://useme.com/pl/jobs/korekta-ksiazki,148816/'); assert.equal(P(us[0].pay), '300,00 PLN'); assert.match(us[0].title, /^Korekta/);
   const at = parseSource(`<article><a href="/jobs/mercor/bilingual"><h3>Bilingual Polish Generalist</h3></a><p>$40-44<button>?</button></p><p>/hr</p><a href="/jobs/polish">Polish</a></article>`, SRC['aitrainer-work-polish']);
-  assert.equal(at[0].url, 'https://aitrainer.work/jobs/mercor/bilingual'); assert.equal(at[0].pay, '40–44 $');
+  assert.equal(at[0].url, 'https://aitrainer.work/jobs/mercor/bilingual'); assert.equal(P(at[0].pay), '40–44 $');
   const ui = parseSource(`<div><div class="c"><a href="/projects/Yr7/apply"><h2>40 minute Android Playtest</h2></a><aside>$15</aside></div><div class="c"><a href="/projects/Zz/apply"><h2>Survey</h2></a></div></div>`, SRC['userinterviews-studies']);
-  assert.equal(ui.length, 2); assert.equal(ui[0].title, '40 minute Android Playtest'); assert.equal(ui[0].pay, '15 $');
+  assert.equal(ui.length, 2); assert.equal(ui[0].title, '40 minute Android Playtest'); assert.equal(P(ui[0].pay), '15 $');
 });
 
 test('RSS i Atom, także z podwójnie zakodowanym HTML', () => {
@@ -81,7 +83,7 @@ test('po ponownym uruchomieniu pamięta, co już było', async () => {
 });
 test('429, błędy i brak sieci: czeka, a nie męczy serwisu', async () => {
   let mode = 429; const e = make(async () => { if (mode === 'off') throw new Error('net::ERR_INTERNET_DISCONNECTED'); return res('x', { status: mode, headers: { 'retry-after': '1800' } }); });
-  const s = e.sources()[0]; await e.poll(s); assert.ok(e.rt('s1').nextAt - Date.now() >= 1790e3); assert.match(e.rt('s1').error, /rzadsze/);
+  const s = e.sources()[0]; await e.poll(s); assert.ok(e.rt('s1').nextAt - Date.now() >= 1790e3); assert.match(PL(e.rt('s1').error), /rzadsze/);
   mode = 500; await e.poll(s); await e.poll(s); assert.equal(e.rt('s1').fails, 3); assert.equal(e.view().status.broken, 1);
   mode = 'off'; await e.poll(s); assert.equal(e.rt('s1').fails, 3); assert.equal(e.view().status.offline, true);
 });
@@ -143,13 +145,13 @@ test('odkrywanie: spisy i wzmianki, bez znanych i bez kasyn', async () => {
 });
 
 test('przegląd: polish jako czasownik, języki obce po polsku, OLX bez dopasowania', () => {
-  for (const [t, src] of [['Edit & polish my English manuscript'], ['Nail Polish product photos'], ['Tłumacz języka niemieckiego', 'useme-copywriting'], ['Tłumaczenie z polskiego na niemiecki', 'useme-copywriting']]) assert.ok(!sc(t, src).why.some((w) => /Polski/.test(w)) || sc(t, src).score < 58, t + JSON.stringify(sc(t, src)));
+  for (const [t, src] of [['Edit & polish my English manuscript'], ['Nail Polish product photos'], ['Tłumacz języka niemieckiego', 'useme-copywriting'], ['Tłumaczenie z polskiego na niemiecki', 'useme-copywriting']]) assert.ok(!sc(t, src).why.some((w) => /Polski|po polsku/.test(PL(w))) || sc(t, src).score < 58, t + JSON.stringify(sc(t, src)));
   for (const t of ['Kosmetyczka', 'Kierowca kat. B', 'Opiekunka do dziecka', 'Agent nieruchomości']) assert.ok(sc(t, 'olx-dodatkowa-zdalna', { location: 'Zdalnie', pay: '2000–4000 zł / mies.', tags: 'Praca dodatkowa' }).score < 58, t + JSON.stringify(sc(t, 'olx-dodatkowa-zdalna', { location: 'Zdalnie', pay: 'x', tags: 'Praca dodatkowa' })));
   for (const t of ['Wprowadzanie danych, praca zdalna', 'Tester gier z domu', 'Korekta tekstów']) assert.ok(sc(t, 'olx-dodatkowa-zdalna', { location: 'Zdalnie', tags: 'Praca dodatkowa' }).score >= 58, t);
   assert.ok(sc('Proofread our blog', undefined, { text: 'We are a US based company looking for help' }).score >= 58);
   assert.equal(findPay('Mam 3 zlecenia'), ''); assert.equal(findPay('Zapłacę 120 zł za całość'), '120 zł');
-  assert.ok(!sc('Offers page tester').against.some((x) => /szuka pracy/.test(x)));
-  for (const t of ['AI Writing Evaluator - Polish', 'Polish Language Reviewer', 'Translate English to Polish', 'Native Polish speakers wanted']) assert.ok(sc(t).why.includes('Dla osób mówiących po polsku'), t);
+  assert.ok(!sc('Offers page tester').against.some((x) => /szuka pracy/.test(PL(x))));
+  for (const t of ['AI Writing Evaluator - Polish', 'Polish Language Reviewer', 'Translate English to Polish', 'Native Polish speakers wanted']) assert.ok(tx(sc(t).why).includes('Dla osób mówiących po polsku'), t);
   for (const [t, s, x] of [['Entry-Level AI Data Rater - Swedish (Poland)', 'lever-welo-poland', { location: 'Polska', pay: '10 $ / h' }], ['Polish AI Hebrew-English Book Translation', undefined, { pay: '250–750 $' }], ['Mainland China & Russia Labor and Payroll Compliance SME - AI Evaluator', 'workable-volga', { location: 'Polska' }], ['DevOps Lead - AI Trainer - Freelance', 'ashby-10xteam', { location: 'Polska' }], ['Search Engine Evaluator - English (India)', 'lever-rws-trainai', { location: 'New Delhi, Mumbai' }], ['Mass Communication Research Paper', undefined, { pay: '135 $' }]]) assert.ok(sc(t, s, x).score < 58, t + JSON.stringify(sc(t, s, x)));
   assert.ok(sc('LQA Game Tester (Polish) - Freelance Remote', 'workable-side-lqa', { location: 'Portugal' }).score >= 58);
 });
@@ -159,7 +161,7 @@ test('przegląd: oferty z ciszy nocnej i kolejka telefonu przeżywają restart',
   const a = make(f, { dir }); a.settings.phone.on = true; await a.poll(a.sources()[0]);
   a.settings.quiet = { on: true, from: '00:00', to: '23:59' }; list = items(1, 2); await a.poll(a.sources()[0]); a.stop();
   const b = make(f, { dir }); assert.equal(b.held.length, 1); b.settings.phone.on = true; b.releaseHeld(); assert.equal(b.notes.length, 1);
-  await new Promise((r) => setTimeout(r, 30)); assert.equal(sent.length, 0); assert.equal(b.state.phoneQ.length, 1); assert.match(b.phoneError, /czas/); b.stop();
+  await new Promise((r) => setTimeout(r, 30)); assert.equal(sent.length, 0); assert.equal(b.state.phoneQ.length, 1); assert.match(PL(b.phoneError), /czas/); b.stop();
   down = false; const c = make(f, { dir }); c.settings.phone.on = true; await c.drainPhone(); assert.equal(sent.length, 1); assert.equal(c.state.phoneQ.length, 0);
 });
 test('przegląd: powtarzany tytuł, pusta strona, martwa domena, zapisane, ponowna ocena', async () => {
@@ -167,11 +169,11 @@ test('przegląd: powtarzany tytuł, pusta strona, martwa domena, zapisane, ponow
   for (const i of [2, 3, 4]) { for (const k of Object.keys(e.state.urls)) e.state.urls[k] -= 3 * 864e5; list = [{ id: i, title: 'Game tester Polish numer 1', d: iso(1) }]; await e.poll(s); }
   assert.equal(e.notes.length, 3);
   let html = '<p>Just a moment…</p>'; const h = make(async () => res(html), { src: { type: 'html', html: { itemSelector: 'article', titleSelector: 'h3', urlSelector: 'a' } } }); const hs = h.sources()[0];
-  await h.poll(hs); assert.equal(h.rt('s1').ready, false); assert.match(h.rt('s1').error, /listy ofert/);
+  await h.poll(hs); assert.equal(h.rt('s1').ready, false); assert.match(PL(h.rt('s1').error), /listy ofert/);
   html = '<article><a href="/1"><h3>Polish game tester</h3></a></article>'; await h.poll(hs); assert.equal(h.notes.length, 0); html = '<p>x</p>'; await h.poll(hs); assert.equal(h.rt('s1').fails, 1);
   const d = make(async () => { throw new Error('net::ERR_NAME_NOT_RESOLVED'); }); d.isOnline = () => true; await d.poll(d.sources()[0]); assert.equal(d.rt('s1').fails, 1); assert.equal(d.offline, false);
   const o = e.state.offers[0]; e.setStatus(o.id, 'saved'); e.setStatus(o.id, 'opened'); assert.equal(o.saved, true); e.setStatus(o.id, 'unsaved'); assert.equal(o.saved, false);
-  Object.assign(o, { rawPay: '27 $ jednorazowo', adj: [{ d: -30, t: 'Praca na miejscu, nie z domu' }] }); e.rescore(); assert.equal(o.pay, '27 $ jednorazowo'); assert.ok(o.against.includes('Praca na miejscu, nie z domu'));
+  Object.assign(o, { rawPay: '27 $ jednorazowo', adj: [{ d: -30, t: 'Praca na miejscu, nie z domu' }] }); e.rescore(); assert.equal(P(o.pay), '27 $ jednorazowo'); assert.ok(tx(o.against).includes('Praca na miejscu, nie z domu'));
 });
 test('po aktualizacji oferty są oceniane od nowa', async () => {
   const dir = tmp(); const a = make(async () => res(items(1)), { dir }); await a.poll(a.sources()[0]); a.state.offers[0].score = 5; a.state.offers[0].level = 'none'; a.state.version = '1'; assert.equal(a.view().offers.length, 0); a.stop();
@@ -189,12 +191,12 @@ test('sprzęt: rozpoznaje wymagania, przeczenia i alternatywy', () => {
   assert.equal(ids('Ankieta', 'Nie potrzebujesz kamerki ani nic więcej'), '');
   assert.equal(ids('Survey', 'No camera or microphone required'), ids('Survey', 'No camera or microphone required'));
   assert.ok(!ids('Survey', 'No camera required').includes('camera'));
-  assert.equal(ids('Remote Audio Tasks – Polish Language'), 'mic?'); assert.equal(ids('Record POV Videos with Your Phone'), 'camera?');
+  assert.equal(ids('Remote Audio Tasks – Polish Language'), 'mic?'); assert.equal(ids('Record POV Videos with Your Phone'), 'camera?,phone');
   assert.equal(ids('40 minute - Android Playtest Opportunity'), 'android'); assert.equal(ids('Test gry', 'Wymagane słuchawki i mikrofon, PS5 lub Xbox'), 'headset,mic,playstation,xbox');
   assert.equal(ids('Korekta książki dla dzieci'), ''); assert.equal(ids('Wymiana okien', 'windows and doors'), '');
-  const both = findGear('Test', 'iOS or Android phone'); assert.equal(missingGear(both, { iphone: true }).length, 0); assert.equal(missingGear(both, {}).length, 2); assert.equal(missingGear(both, null).length, 0);
+  const both = findGear('Test', 'iOS or Android phone'); assert.deepEqual(both, [{ id: 'phone', sure: true }]); assert.equal(missingGear(both, { iphone: true }).length, 0); assert.equal(missingGear(both, {}).length, 1); assert.equal(missingGear(both, null).length, 0);
   const o = { title: 'Game tester', text: 'Android phone required', tags: '', location: '', pay: '', date: now };
-  const a = scoreOffer(o, SRC['freelancer-testing'], { warnings: [] }), b = scoreOffer(o, SRC['freelancer-testing'], { warnings: [], have: { iphone: true } }); assert.ok(a.score - b.score >= 25); assert.ok(b.against.some((x) => /Androidem/.test(x)));
+  const a = scoreOffer(o, SRC['freelancer-testing'], { warnings: [] }), b = scoreOffer(o, SRC['freelancer-testing'], { warnings: [], have: { iphone: true } }); assert.ok(a.score - b.score >= 25); assert.ok(tx(b.against).some((x) => /Androidem/.test(x)));
 });
 test('aktualizacje: wersje, pochodzenie pliku, suma kontrolna, sprawdzanie listy stron', async () => {
   assert.ok(newer('1.10.0', '1.9.9')); assert.ok(newer('v1.1', '1.0.2')); assert.ok(!newer('1.0.2', '1.0.2')); assert.ok(!newer('1.0.1', '1.0.2'));
@@ -207,8 +209,8 @@ test('aktualizacje: wersje, pochodzenie pliku, suma kontrolna, sprawdzanie listy
   const got = []; await download(r, { fetchFn: f(rel()), sink: async (b) => got.push(b) }); assert.equal(Buffer.concat(got).toString(), 'instalator');
   await assert.rejects(download({ ...r, sha256: 'a'.repeat(64) }, { fetchFn: f(rel()), sink: async () => {} }), /uszkodzony/); await assert.rejects(download({ ...r, sha256: null }, { fetchFn: f(rel()), sink: async () => {} }), /sumy/);
   const pack = JSON.parse(fs.readFileSync(new URL('../dane/pakiet.json', import.meta.url)));
-  const p = cleanPack({ ...pack, wydanie: 7 }, '1.1.0'); assert.equal(p.sources.length, pack.sources.length); assert.equal(p.platforms.length, pack.platforms.length); assert.equal(p.discovery.length, pack.discovery.length);
-  assert.equal(cleanPack({ ...pack, minWersja: '9.0.0' }, '1.1.0'), null); assert.throws(() => cleanPack({ ...pack, sources: [{ id: 'x1', url: 'http://localhost/', category: 'ai', type: 'json' }] }, '1.1.0'), /niepełna/);
+  const p = cleanPack({ ...pack, wydanie: 7 }, '1.3.0'); assert.equal(p.sources.length, pack.sources.length); assert.equal(p.platforms.length, pack.platforms.length); assert.equal(p.discovery.length, pack.discovery.length);
+  assert.equal(cleanPack({ ...pack, minWersja: '9.0.0' }, '1.3.0'), null); assert.throws(() => cleanPack({ ...pack, sources: [{ id: 'x1', url: 'http://localhost/', category: 'ai', type: 'json' }] }, '1.3.0'), /niepełna/);
   const dir = tmp(); const e = new Engine({ dir, fetchFn: async () => res([]), builtin: { wydanie: 1, sources: [mini()], platforms: [], warnings: [], discovery: [] } }); e.settings.paused = true; e.applyPack(p); assert.ok(e.sources().length > 5); e.stop();
   const e2 = new Engine({ dir, fetchFn: async () => res([]), builtin: { wydanie: 1, sources: [mini()], platforms: [], warnings: [], discovery: [] } }); assert.equal(e2.builtin.wydanie, 7);
   const e3 = new Engine({ dir, fetchFn: async () => res([]), builtin: { wydanie: 9, sources: [mini()], platforms: [], warnings: [], discovery: [] } }); assert.equal(e3.sources().length, 1);
@@ -223,4 +225,48 @@ test('„Sprawdź teraz”: postęp, wynik i szacunek dla serwisu, który prosi�
   for (let i = 0; i < 60 && e.round.active; i++) await new Promise((r) => setTimeout(r, 50));
   const r = e.view().status.round; assert.deepEqual([r.active, r.done, r.good, r.errors], [false, 2, 1, 1]); assert.ok(!urls.some((u) => u.includes('b.example')));
   e.checkNow(); assert.equal(e.view().status.round.total, 0); e.stop();
+});
+import { detailFor, detailText } from '../engine/details.js';
+test('pełny opis: wymagania z treści oferty trafiają do powiadomienia i na listę', async () => {
+  const long = 'We are looking for people who like talking. '.repeat(8);
+  const src = { ...mini({ fields: { id: 'id', title: 'title', url: 'url', date: 'date' } }), detail: { type: 'json', match: 'jobs/(\\d+)', url: 'https://api.example.com/jobs/$1', path: ['content', 'lists'], gapSec: 1 } };
+  assert.equal(detailFor({ url: 'https://x.example.com/jobs/77?a=1' }, src).url, 'https://api.example.com/jobs/77'); assert.equal(detailFor({ url: 'https://x.example.com/o/77' }, src), null);
+  assert.equal(detailFor({ url: 'http://127.0.0.1/a' }, { url: 'https://a.example.com/', detail: { type: 'html' } }), null);
+  assert.match(detailText('<nav>webcam</nav><main><p>Opis</p><ul><li>You need a microphone</li></ul>' + 'x '.repeat(60) + '</main>', { type: 'html' }), /Opis[\s\S]*microphone/); assert.ok(!/webcam/.test(detailText('<nav>webcam</nav><main>' + 'abc '.repeat(60) + '</main>', { type: 'html' })));
+  let list = [], asked = 0, fail = 0;
+  const fetchFn = async (u) => { if (!String(u).startsWith('https://api.')) return res(list); asked++; if (fail) return new Response('', { status: fail }); return res({ content: '&lt;p&gt;' + long + '&lt;/p&gt;', lists: [{ text: 'Requirements', content: '<li>Webcam and microphone</li>' }] }); };
+  const e = new Engine({ dir: tmp(), fetchFn, gapMs: 0, builtin: { sources: [src], platforms: [], warnings: [], discovery: [] } }), notes = []; e.on('notify', (n) => notes.push(n));
+  const item = (id, title) => ({ id, title, url: `https://x.example.com/jobs/${id}`, description: '', date: new Date().toISOString() });
+  list = [item(1, 'Game tester remote')]; await e.poll(src); assert.equal(e.state.offers[0].full, undefined); await e.fillOne(); assert.equal(e.state.offers[0].gear.map((g) => g.id).sort().join(), 'camera,mic'); assert.ok(e.state.offers[0].full && e.state.offers[0].text.length <= 1200);
+  list = [item(2, 'Game tester needed'), ...list]; await e.poll(src); assert.equal(notes.length, 1); assert.match(e.lines(notes[0].offers[0]).join(), /kamerka/); assert.equal(asked, 2);
+  // Odmowa: oferta i tak przychodzi, a serwis dostaje spokój.
+  fail = 403; list = [item(3, 'Mobile game tester'), item(4, 'Console game tester'), ...list]; await e.poll(src); assert.equal(notes.length, 2); assert.equal(asked, 3); await e.fillOne(); assert.equal(asked, 3);
+  e.settings.gear = { set: true, mic: true }; e.rescore(); assert.ok(e.state.offers[0].gear.find((g) => g.id === 'camera').lack); assert.ok(!e.state.offers[0].gear.find((g) => g.id === 'mic').lack); e.stop();
+});
+test('pakiet z GitHuba: błędny przepis na opis odpada, reszta źródła zostaje', () => {
+  const pack = JSON.parse(fs.readFileSync(new URL('../dane/pakiet.json', import.meta.url))), one = (detail) => cleanPack({ ...pack, sources: pack.sources.map((s, i) => (i ? s : { ...s, detail })) }, '1.3.0').sources[0];
+  assert.equal(one({ type: 'json', url: 'http://localhost/$1', path: ['a'] }).detail, undefined); assert.equal(one({ type: 'json', match: '(', path: ['a'] }).detail, undefined); assert.ok(one({ type: 'html', select: 'main' }).detail);
+});
+test('sprzęt: prawdziwe zwroty z serwisów i przeczenia', () => {
+  const ids = (x) => findGear('Study', x).map((g) => g.id + (g.sure ? '' : '?')).join();
+  for (const [want, ...l] of [
+    ['camera,mic', 'DEVICE REQUIREMENTS\nAudio, Video, Screen', 'Your audio, video, and screen will be recorded during the session', 'laptopa z działającą kamerą i mikrofonem', 'You will need a desktop or laptop with a webcam and microphone'],
+    ['camera', 'DEVICE REQUIREMENTS\nComputer with webcam, Smartphone, Tablet', 'keep your camera on for the entire session', 'You cannot take part without a webcam', 'If you don’t have a webcam, you can’t join'],
+    ['mic', 'będziesz mówić na głos wszystko, co myślisz', 'Needs smartphone or computer with a microphone', 'you will record your answers out loud'],
+    ['mic,phone', 'DEVICE REQUIREMENTS\nSmartphone, Audio, Screen'], ['phone', 'Needs smartphone', 'Smartphone con iOS o Android'], ['headset,android', 'All you need is your Android device (OS10+), headphones, and internet'],
+    ['', 'No webcam or microphone needed', 'You don’t need a microphone', 'You will not be asked to turn on your camera', 'Webcam (optional)', 'Camera: not required', 'A microphone isn’t necessary', 'Bez kamery i mikrofonu', 'Nie potrzebujesz mikrofonu', 'Kamera nie jest wymagana', 'Kamerka (opcjonalnie)', 'DEVICE REQUIREMENTS\nComputer', 'The platforms include PC, Xbox Series X/S, PS5, Nintendo Switch', 'You cannot use a tablet or a smartphone.'],
+  ]) for (const x of l) assert.equal(ids(x), want, x);
+  assert.equal(findGear('LQA Tester', 'PS5, Xbox and a microphone required', ['mic']).map((g) => g.id).join(), 'mic');
+});
+test('wymagania ze strony: User Interviews, Lever, Himalayas, aitrainer.work', () => {
+  const card = (id, t, dev, fmt = 'Online') => `<div class="k"><div><a href="/projects/${id}/apply"><h2>${t}</h2></a><aside><p>$100</p><p>30 MINUTES</p></aside></div><div><ul><li>1-on-1 Interview</li><li>${fmt}</li></ul><div><p>We want to learn how people shop.</p><a href="/projects/${id}/apply">view more</a></div><div><div><h3>DEVICE REQUIREMENTS</h3>${dev}</div><div><h3>STUDY DEADLINE</h3>29 Dec 2026</div></div></div><a href="/projects/${id}/apply">Apply</a></div>`;
+  const ui = parseSource(`<html><body><nav><a href="/studies">Studies</a></nav><main><section>${card('a1', 'Shopping habits', 'Computer with webcam')}${card('b2', 'Coffee study', 'Smartphone, Audio, Screen', 'In-person')}</section></main></body></html>`, SRC['userinterviews-studies']);
+  assert.equal(ui.length, 2); assert.equal(ui[0].title, 'Shopping habits'); assert.equal(P(ui[0].pay), '100 $ za 30 min'); assert.match(ui[0].text, /how people shop[\s\S]*Computer with webcam/); assert.ok(!/Coffee|Apply/.test(ui[0].text)); assert.match(ui[1].tags, /In-person/);
+  const g = (o, s) => scoreOffer(o, s, { warnings: [] }).gear.map((x) => x.id + (x.sure ? '' : '?')).join(); assert.equal(g(ui[0], SRC['userinterviews-studies']), 'camera,mic?'); assert.equal(g(ui[1], SRC['userinterviews-studies']), 'mic,phone');
+  const lv = parseSource(JSON.stringify([{ id: 'x', text: 'Audio Collection', hostedUrl: 'https://jobs.lever.co/rws/x', categories: { team: 'TrainAI' }, descriptionPlain: 'Join us.', lists: [{ text: 'Technical Requirements', content: '<li>Computer microphone or headset with microphone</li>' }] }]), SRC['lever-rws-trainai']); assert.match(lv[0].text, /Technical Requirements\s+Computer microphone/);
+  const hi = parseSource(JSON.stringify({ jobs: [{ guid: 'https://himalayas.app/a', title: 'Annotator', excerpt: 'Short', description: '<p>Long text with a webcam</p>', locationRestrictions: [], employmentType: 'Contractor' }] }), SRC['himalayas-annotation']); assert.match(hi[0].text, /webcam/);
+  const d = detailFor({ url: 'https://aitrainer.work/jobs/rws/audio' }, SRC['aitrainer-work-polish']); const page = `<main><article><section><h2>Before you apply</h2><dl><dt>You need</dt><dd>High-quality headphones</dd></dl></section><div><h2>Requirements</h2><ul><li>Native Polish ${'x '.repeat(40)}</li></ul></div><div><h2>Common questions</h2><p>An XLR microphone</p></div></article></main>`;
+  assert.match(detailText(page, d.d), /headphones/); assert.ok(!/XLR/.test(detailText(page, d.d)));
+  assert.equal(detailFor({ url: 'https://work.mercor.com/explore?listingId=list_AAA-b&referralCode=x' }, SRC['aitrainer-work-gigs']).url, 'https://work.mercor.com/jobs/list_AAA-b'); assert.equal(detailFor({ url: 'https://terac.com/opportunities/ZfaK_yT?ref=ai' }, SRC['aitrainer-work-gigs']).url, 'https://terac.com/opportunities/ZfaK_yT');
+  assert.equal(detailFor({ url: 'https://apply.workable.com/j/92D414E410' }, SRC['workable-side-lqa']).url, 'https://apply.workable.com/api/v2/accounts/sideinc/jobs/92D414E410');
 });

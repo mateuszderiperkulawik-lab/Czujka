@@ -1,12 +1,13 @@
 name: Wydanie
 on:
   push:
-    branches: [main]
+    # Gałąź „proba” przechodzi te same testy na Windows i Macu, ale niczego nie wydaje.
+    branches: [main, proba]
   workflow_dispatch:
 permissions:
   contents: read
 concurrency:
-  group: wydanie
+  group: wydanie-${{ github.ref_name }}
   cancel-in-progress: true
 jobs:
   testy:
@@ -99,8 +100,24 @@ jobs:
       - uses: actions/upload-artifact@v7
         with: { name: mac, path: wydanie/, if-no-files-found: error }
 
-  wydaj:
+  zrzuty:
     needs: [testy, windows-proba, mac]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with: { pattern: wynik-*, path: proby, merge-multiple: true }
+      - name: Zdjęcia okien i wyniki prób na gałęzi „zrzuty”
+        env: { GH_TOKEN: "${{ github.token }}", V: "${{ needs.testy.outputs.wersja }}" }
+        run: |
+          cd proby && git init -q -b zrzuty && git add .
+          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -qm "Próby wersji $V"
+          git push -qf "https://x-access-token:$GH_TOKEN@github.com/$GITHUB_REPOSITORY" zrzuty
+
+  wydaj:
+    needs: [testy, windows-proba, mac, zrzuty]
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     permissions:
       contents: write

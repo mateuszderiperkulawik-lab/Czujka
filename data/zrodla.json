@@ -30,6 +30,22 @@
    "lqa",
    "\\bqa\\b",
    "play ?test"
+  ],
+  "detail": {
+   "type": "json",
+   "match": "workable\\.com/(?:[^/]+/)?j/([A-Za-z0-9]+)",
+   "url": "https://apply.workable.com/api/v2/accounts/sideinc/jobs/$1",
+   "path": [
+    "description",
+    "requirements",
+    "benefits"
+   ],
+   "gapSec": 20
+  },
+  "gearOnly": [
+   "camera",
+   "mic",
+   "headset"
   ]
  },
  {
@@ -49,6 +65,22 @@
    "tester",
    "lqa",
    "playtest"
+  ],
+  "detail": {
+   "type": "json",
+   "match": "workable\\.com/(?:[^/]+/)?j/([A-Za-z0-9]+)",
+   "url": "https://apply.workable.com/api/v2/accounts/keywords-intl1/jobs/$1",
+   "path": [
+    "description",
+    "requirements",
+    "benefits"
+   ],
+   "gapSec": 20
+  },
+  "gearOnly": [
+   "camera",
+   "mic",
+   "headset"
   ]
  },
  {
@@ -77,11 +109,15 @@
   "render": true,
   "everyMin": 20,
   "bonus": 10,
+  "whole": true,
   "html": {
-   "itemSelector": "*:has(> a[href^='/projects/'][href$='/apply'])",
+   "itemSelector": "a[href^='/projects/'][href$='/apply']:has(h2)",
+   "card": true,
    "titleSelector": "h2",
    "urlSelector": "a[href^='/projects/'][href$='/apply']",
-   "paySelector": "aside, [role='complementary']"
+   "paySelector": "aside, [role='complementary']",
+   "tagSelector": "li",
+   "drop": "h2, aside, [role='complementary'], a, button"
   },
   "notRaw": [
    "\\b(TX|CA|NY|FL|USA?|UK)\\b"
@@ -135,7 +171,37 @@
   ],
   "everyMin": 60,
   "bonus": 6,
-  "full": true
+  "full": true,
+  "detail": [
+   {
+    "type": "html",
+    "match": "^https://aitrainer\\.work/jobs/",
+    "select": "main h2",
+    "heads": [
+     "Before you apply",
+     "About this role",
+     "Requirements"
+    ],
+    "gapSec": 10
+   },
+   {
+    "type": "html",
+    "match": "terac\\.com/opportunities/([\\w-]+)",
+    "url": "https://terac.com/opportunities/$1",
+    "select": "main",
+    "cut": "Posted by Terac",
+    "gapSec": 15
+   },
+   {
+    "type": "html",
+    "match": "mercor\\.com/.*(list_[\\w-]+)",
+    "url": "https://work.mercor.com/jobs/$1",
+    "select": "main article||main",
+    "cut": "Contract and Payment Terms",
+    "closed": "no longer accepting applications",
+    "gapSec": 15
+   }
+  ]
  },
  {
   "id": "aitrainer-work-polish",
@@ -164,7 +230,37 @@
   ],
   "everyMin": 60,
   "bonus": 22,
-  "full": true
+  "full": true,
+  "detail": [
+   {
+    "type": "html",
+    "match": "^https://aitrainer\\.work/jobs/",
+    "select": "main h2",
+    "heads": [
+     "Before you apply",
+     "About this role",
+     "Requirements"
+    ],
+    "gapSec": 10
+   },
+   {
+    "type": "html",
+    "match": "terac\\.com/opportunities/([\\w-]+)",
+    "url": "https://terac.com/opportunities/$1",
+    "select": "main",
+    "cut": "Posted by Terac",
+    "gapSec": 15
+   },
+   {
+    "type": "html",
+    "match": "mercor\\.com/.*(list_[\\w-]+)",
+    "url": "https://work.mercor.com/jobs/$1",
+    "select": "main article||main",
+    "cut": "Contract and Payment Terms",
+    "closed": "no longer accepting applications",
+    "gapSec": 15
+   }
+  ]
  },
  {
   "id": "lever-welo-poland",
@@ -238,6 +334,15 @@
   "note": "Projekty firmy Invisible, często dostępne z całego świata.",
   "adapter": "greenhouse",
   "full": true,
+  "detail": {
+   "type": "json",
+   "match": "(?:jobs/|gh_jid=)(\\d+)",
+   "url": "https://boards-api.greenhouse.io/v1/boards/agency/jobs/$1",
+   "path": [
+    "content"
+   ],
+   "gapSec": 10
+  },
   "everyMin": 60,
   "bonus": 2,
   "skipBoost": [
@@ -262,7 +367,18 @@
    "lab report",
    "medical",
    "in[- ]person"
-  ]
+  ],
+  "detail": {
+   "type": "json",
+   "match": "workable\\.com/(?:[^/]+/)?j/([A-Za-z0-9]+)",
+   "url": "https://apply.workable.com/api/v2/accounts/toloka-ai/jobs/$1",
+   "path": [
+    "description",
+    "requirements",
+    "benefits"
+   ],
+   "gapSec": 20
+  }
  },
  {
   "id": "workable-volga",
@@ -276,7 +392,18 @@
   "adapter": "workable",
   "full": true,
   "everyMin": 60,
-  "bonus": 2
+  "bonus": 2,
+  "detail": {
+   "type": "json",
+   "match": "workable\\.com/(?:[^/]+/)?j/([A-Za-z0-9]+)",
+   "url": "https://apply.workable.com/api/v2/accounts/volga-partners/jobs/$1",
+   "path": [
+    "description",
+    "requirements",
+    "benefits"
+   ],
+   "gapSec": 20
+  }
  },
  {
   "id": "himalayas-annotation",

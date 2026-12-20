@@ -1,18 +1,20 @@
 // Serce Czujki: pilnuje źródeł, wyłapuje nowości i decyduje, o czym powiadomić.
+import { Msg } from '../ui/i18n.js';
 import { EventEmitter } from 'node:events';
 import path from 'node:path';
 import { JsonFile } from './store.js';
 import { getText, explain, isOffline } from './fetch.js';
 import { parseSource } from './parse.js';
-import { scoreOffer, levelOf, learnFrom, DEFAULT_PROFILE, CATEGORIES } from './score.js';
+import { scoreOffer, findPay, levelOf, learnFrom, DEFAULT_PROFILE, CATEGORIES } from './score.js';
 import { canonUrl, fold, hash, siteOf } from './text.js';
 import { Ai } from './ai.js';
 import { Discoverer } from './discover.js';
 import { detectSource } from './detect.js';
-import { GEAR, gearText } from './gear.js';
+import { GEAR } from './gear.js';
+import { fetchDetail, detailFor } from './details.js';
+import { makeT, LANGS } from '../ui/i18n.js';
 import { newTopic, pushPhone, validTopic } from './phone.js';
 
-const plural = (n, a, b, c) => `${n} ${n === 1 ? a : n % 10 >= 2 && n % 10 <= 4 && !(n % 100 >= 12 && n % 100 <= 14) ? b : c}`;
 const MIN = 60e3, HOUR = 60 * MIN, DAY = 24 * HOUR;
 export const DEFAULTS = {
   welcomed: false, paused: false, minScore: 58, notify: 'system', sound: true, autostart: true,
@@ -25,25 +27,26 @@ export const DEFAULTS = {
   // Dopóki użytkownik nie zaznaczy, co ma, sprzęt tylko pokazujemy, bez wpływu na ocenę.
   gear: { set: false, mic: true, camera: true, headset: true, iphone: true, mac: true, windows: true },
   updates: { on: true },
-  look: { theme: 'czajka', mode: 'system', size: 1, custom: [] },
+  look: { theme: 'czajka', mode: 'system', size: 1, font: 'system', custom: [] },
+  lang: 'auto',
 };
 
 export class Engine extends EventEmitter {
-  constructor({ dir, fetchFn, renderFn, isOnline = () => false, builtin, getKey = () => '', gapMs = 2500, version = '' }) {
+  constructor({ dir, fetchFn, renderFn, isOnline = () => false, builtin, getKey = () => '', gapMs = 2500, version = '', T = null }) {
     super();
     this.packF = new JsonFile(path.join(dir, 'pakiet.json'), { wydanie: 0 });
     const pack = this.packF.data;
     if (pack.wydanie > (builtin.wydanie ?? 0) && pack.sources?.length) builtin = { ...builtin, ...pack };
-    this.fetchFn = fetchFn; this.renderFn = renderFn; this.isOnline = isOnline; this.builtin = builtin; this.gapMs = gapMs;
+    this.fetchFn = fetchFn; this.renderFn = renderFn; this.isOnline = isOnline; const pl = makeT('pl'); this.T = T ?? (() => pl); this.builtin = builtin; this.gapMs = gapMs;
     this.settingsF = new JsonFile(path.join(dir, 'ustawienia.json'), DEFAULTS);
     this.stateF = new JsonFile(path.join(dir, 'stan.json'), { src: {}, offers: [], urls: {}, learn: {}, ai: {}, found: [], ignored: [], ignoredNames: [], phoneQ: [], disc: {} });
     this.catalogF = new JsonFile(path.join(dir, 'strony.json'), { sources: [], platforms: [] });
     const s = this.settings;
     for (const k of ['quiet', 'phone', 'ai', 'discover', 'categories', 'profile', 'gear', 'updates', 'look']) s[k] = { ...structuredClone(DEFAULTS[k]), ...s[k] };
     if (!validTopic(s.phone.topic)) { s.phone.topic = newTopic(); this.settingsF.save(false); }
-    this.ai = new Ai({ getKey: () => (s.ai.on ? getKey() : ''), usage: this.state.ai, limit: () => this.settings.ai.daily, fetchFn, onUse: () => this.stateF.save() });
-    // Po aktualizacji aplikacji oceniamy zapisane oferty nowymi regułami.
-    if (version && this.state.version !== version) { if (this.state.version || this.state.offers.length) this.rescore(); this.state.version = version; this.stateF.save(); }
+    this.ai = new Ai({ getKey: () => (s.ai.on ? getKey() : ''), usage: this.state.ai, limit: () => this.settings.ai.daily, lang: () => LANGS[this.T().lang], fetchFn, onUse: () => this.stateF.save() });
+    // Po aktualizacji aplikacji oceniamy zapisane oferty nowymi regułami i czytamy listy od nowa, żeby uzupełnić opisy.
+    if (version && this.state.version !== version) { if (this.state.version || this.state.offers.length) { this.rescore(); for (const r of Object.values(this.state.src)) delete r.etag, delete r.lastModified; } this.state.version = version; this.stateF.save(); }
     this.hosts = new Map(); this.samples = new Map(); this.running = new Set(); this.aiQueue = new Map(); this.aiLast = 0; this.offline = false; this.started = 0;
   }
   // Oferty wstrzymane przez ciszę nocną są zapisane na dysku, więc przetrwają ponowne uruchomienie.
@@ -109,6 +112,7 @@ export class Engine extends EventEmitter {
       jobs.push(this.poll(s));
     }
     if (jobs.length) await Promise.allSettled(jobs);
+    else this.fillOne().catch((e) => this.emit('log', e));
     this.releaseHeld();
     await this.drainPhone();
     await this.runAi();
@@ -131,9 +135,11 @@ export class Engine extends EventEmitter {
         body = res.body;
         const items = parseSource(res.body, s);
         // Pusta strona to zwykle blokada albo zmiana wyglądu, a nie brak ofert.
-        if (!items.length && (s.type === 'html' || s.type === 'links') && (r.count || !r.ready)) throw new Error('Na stronie nie widać listy ofert. Mogła się zmienić albo blokuje czytniki.');
+        if (!items.length && (s.type === 'html' || s.type === 'links') && (r.count || !r.ready)) throw new Msg('Na stronie nie widać listy ofert. Mogła się zmienić albo blokuje czytniki.');
         r.etag = res.cache.etag; r.lastModified = res.cache.lastModified; r.count = items.length;
         fresh = this.intake(s, r, items);
+        // Zanim powiadomimy, doczytujemy wymagania najlepszych nowych ofert. Reszta dostanie je w tle.
+        if (s.detail) for (const o of fresh.filter((o) => this.wants(o)).sort((a, b) => b.score - a.score).slice(0, 4)) if (!(await this.enrich(o, s))) break;
       }
       ok = true; done = fresh;
       Object.assign(r, { lastOk: Date.now(), error: '', fails: 0, hold: 0, limited: false, nextAt: Date.now() + base * (0.92 + Math.random() * 0.16) });
@@ -166,10 +172,11 @@ export class Engine extends EventEmitter {
 
   intake(s, r, items) {
     const seen = new Set(r.seen), now = Date.now(), first = !r.ready, fresh = [];
-    const ids = [], pass = [];
+    const ids = [], pass = [], bare = new Map(s.detail ? [] : this.state.offers.filter((o) => o.sourceId === s.id && !o.full && o.rid).map((o) => [o.rid, o]));
     for (const i of items) {
       const id = hash(i.id || i.url); ids.push(id);
-      if (seen.has(id)) continue;
+      // Oferty zapisane bez opisu dostają go, gdy lista zaczyna go podawać.
+      if (seen.has(id)) { const o = bare.get(id); if (o && i.text.length > (s.whole ? 40 : 200)) this.addText(o, s, i.text); continue; }
       const u = hash(canonUrl(i.url)), same = hash(s.id + fold(i.title).replace(/[^a-z0-9]+/g, ''));
       // Ten sam adres pokazujemy raz. Ten sam tytuł ze źródła: najwyżej raz na dobę.
       const dup = this.state.urls[u] || now - (this.state.urls[same] ?? 0) < DAY;
@@ -178,7 +185,8 @@ export class Engine extends EventEmitter {
       if (i.date && now - i.date > (first ? 10 : 30) * DAY && !s.full) continue;
       const sc = scoreOffer(i, s, { profile: this.settings.profile, warnings: this.builtin.warnings, learn: this.state.learn, have: this.have(), now });
       if (sc.level === 'none') { r.dropped = (r.dropped ?? 0) + 1; continue; }
-      pass.push({ id: hash(s.id + id), rid: id, sourceId: s.id, sourceName: s.name, category: s.category, title: i.title, url: i.url, text: i.text.slice(0, 1200), location: i.location, tags: i.tags ?? '', adj: i.adj, rawPay: i.pay, date: i.date, foundAt: now, status: first ? 'seen' : 'new', ...sc });
+      const whole = !s.detail && i.text.length > (s.whole ? 40 : 200) && (s.whole || !['html', 'links'].includes(s.type));
+      pass.push({ id: hash(s.id + id), rid: id, ...(whole && { full: 1 }), sourceId: s.id, sourceName: s.name, category: s.category, title: i.title, url: i.url, text: i.text.slice(0, 1200), location: i.location, ...(i.onsite != null && { onsite: i.onsite }), tags: i.tags ?? '', adj: i.adj, rawPay: i.pay, date: i.date, foundAt: now, status: first ? 'seen' : 'new', ...sc });
     }
     // Pierwsze sprawdzenie źródła tylko zapełnia listę najlepszymi ofertami, bez zasypywania powiadomieniami.
     const keep = first ? pass.sort((a, b) => b.score - a.score).slice(0, 12) : pass;
@@ -191,7 +199,44 @@ export class Engine extends EventEmitter {
     return fresh;
   }
 
-  wants(o) { return !o.gone && o.score >= this.settings.minScore && !['hidden', 'opened'].includes(o.status); }
+  // Pełny opis zmienia ocenę i pokazuje wymagany sprzęt. Na ekranie zostaje początek tekstu.
+  addText(o, s, text) {
+    o.text = text.slice(0, 1200); o.full = 1; o.gear = null;
+    const sc = scoreOffer({ ...o, text, pay: o.rawPay || findPay(text) || o.pay }, s, { profile: this.settings.profile, warnings: this.builtin.warnings, learn: this.state.learn, have: this.have() });
+    Object.assign(o, sc);
+    if (o.ai && o.score > 0) { o.score = Math.round(o.score * 0.4 + o.ai.score * 0.6); o.level = levelOf(o.score); }
+  }
+  // Zwraca false, gdy serwis odmawia i lepiej dać mu spokój.
+  async enrich(o, s) {
+    const r = this.rt(s.id), now = Date.now(), job = detailFor(o, s);
+    if (o.full || (o.tries ?? 0) >= 2 || !job) return true;
+    if ((r.detHold ?? 0) > now) return false;
+    o.tries = (o.tries ?? 0) + 1;
+    try {
+      const { text, closed } = await fetchDetail(job, { fetchFn: this.fetchFn });
+      if (closed) o.closed = 1; else if (text.length > 80) this.addText(o, s, text);
+      r.detFails = 0; return true;
+    } catch (e) {
+      if (isOffline(e)) { o.tries--; r.detHold = Date.now() + 5 * MIN; return false; }
+      r.detFails = (r.detFails ?? 0) + 1; r.detError = explain(e);
+      if ([401, 403, 429].includes(e.status) || r.detFails >= 3) { r.detHold = Date.now() + Math.max(e.retryAfterMs ?? 0, 6 * HOUR); r.detFails = 0; return false; }
+      return true;
+    }
+  }
+  // W tle uzupełniamy po jednej ofercie na raz, zaczynając od najnowszych i najlepiej pasujących.
+  async fillOne() {
+    if (this.filling) return;
+    const now = Date.now(), by = new Map(this.sources().filter((s) => s.detail && this.isOn(s) && (this.rt(s.id).detHold ?? 0) < now).map((s) => [s.id, s]));
+    if (!by.size) return;
+    const free = (o) => { const x = detailFor(o, by.get(o.sourceId)); return x && (this.hosts.get(new URL(x.url).host) ?? 0) < now; };
+    const o = this.state.offers.filter((o) => by.has(o.sourceId) && !o.full && !o.closed && (o.tries ?? 0) < 2 && !o.gone && o.status !== 'hidden' && now - o.foundAt < 21 * DAY && free(o)).sort((a, b) => (b.saved ? 1 : 0) - (a.saved ? 1 : 0) || b.score - a.score)[0];
+    if (!o) return;
+    const s = by.get(o.sourceId), { url, d } = detailFor(o, s); this.filling = true;
+    this.hosts.set(new URL(url).host, now + Math.max(this.gapMs, (d.gapSec ?? 10) * 1000));
+    try { await this.enrich(o, s); this.changed(true); } finally { this.filling = false; }
+  }
+
+  wants(o) { return !o.gone && !o.closed && o.score >= this.settings.minScore && !['hidden', 'opened'].includes(o.status); }
   announce(list) {
     const good = list.filter((o) => this.wants(o)).sort((a, b) => b.score - a.score);
     if (this.ai.ready) for (const o of list) if (Math.abs(o.score - this.settings.minScore) <= 16 && !o.warn.length) this.aiQueue.set(o.id, o);
@@ -216,12 +261,14 @@ export class Engine extends EventEmitter {
     this.emit('notify', { offers: l.slice(0, 1), more: l.length - 1, all: l });
     this.toPhone(l, 2);
   }
+  // Treść powiadomienia w języku użytkownika: stawka, źródło, sprzęt i najważniejsza uwaga.
+  lines(o) { const t = this.T(); return [t.pay(o.pay), t(o.sourceName), o.gear?.length && t('Sprzęt: {x}', { x: t.gear(o.gear, GEAR) }), o.warn[0] ? t('Uwaga: {x}', { x: o.warn[0] }) : o.ai?.note || t(o.why[0])]; }
   toPhone(list, maxSingles = 3) {
     const p = this.settings.phone; if (!p.on) return;
-    const l = list.filter((o) => o.score >= p.minScore), q = this.state.phoneQ, at = Date.now();
-    for (const o of l.slice(0, maxSingles)) q.push({ at, title: o.title.slice(0, 110), message: [o.pay, o.sourceName, o.gear?.length && 'Sprzęt: ' + gearText(o.gear), o.warn[0] ? 'Uwaga: ' + o.warn[0] : o.why[0]].filter(Boolean).join('\n'), click: o.url, priority: o.level === 'great' ? 5 : 4 });
+    const l = list.filter((o) => o.score >= p.minScore), q = this.state.phoneQ, at = Date.now(), t = this.T();
+    for (const o of l.slice(0, maxSingles)) q.push({ at, title: o.title.slice(0, 110), message: this.lines(o).filter(Boolean).join('\n'), click: o.url, priority: o.level === 'great' ? 5 : 4 });
     const more = l.slice(maxSingles);
-    if (more.length) q.push({ at, title: 'Jeszcze ' + plural(more.length, 'nowa oferta', 'nowe oferty', 'nowych ofert'), message: more.slice(0, 6).map((o) => '• ' + o.title.slice(0, 80)).join('\n'), priority: 3, dedupe: false });
+    if (more.length) q.push({ at, title: t.n(more.length, 'Jeszcze {n} nowa oferta|Jeszcze {n} nowe oferty|Jeszcze {n} nowych ofert'), message: more.slice(0, 6).map((o) => '• ' + o.title.slice(0, 80)).join('\n'), priority: 3, dedupe: false });
     this.stateF.save();
     return this.drainPhone();
   }
@@ -360,8 +407,10 @@ export class Engine extends EventEmitter {
     }
     if (!validTopic(s.phone.topic)) s.phone.topic = newTopic();
     if (!/^https:\/\/[\w.-]+/.test(s.phone.server)) s.phone.server = DEFAULTS.phone.server;
+    if (s.lang !== 'auto' && !LANGS[s.lang]) s.lang = 'auto';
     const L = s.look, col = (c) => /^#[0-9a-f]{6}$/i.test(c);
     if (!['system', 'light', 'dark'].includes(L.mode)) L.mode = 'system';
+    if (!['system', 'atkinson', 'hanken'].includes(L.font)) L.font = 'system';
     L.size = Math.max(0.7, Math.min(1.8, Number(L.size) || 1));
     L.custom = (Array.isArray(L.custom) ? L.custom : []).filter((c) => c && /^wlasny-\w{1,20}$/.test(c.id) && col(c.bok) && col(c.tlo) && col(c.akcent)).slice(0, 12).map((c) => ({ id: c.id, name: String(c.name || 'Mój motyw').slice(0, 30), bok: c.bok, tlo: c.tlo, akcent: c.akcent }));
     s.minScore = Math.max(20, Math.min(95, Number(s.minScore) || 58));
@@ -382,18 +431,18 @@ export class Engine extends EventEmitter {
   }
 
   visible() {
-    const l = this.state.offers.filter((o) => o.saved || (!o.gone && o.level !== 'none'));
+    const l = this.state.offers.filter((o) => o.saved || (!o.gone && !o.closed && o.level !== 'none'));
     return l.filter((o, i) => o.saved || i >= l.length - 1000).reverse();
   }
   // Jedna liczba dla okna, zasobnika i Docka.
-  unread() { return this.state.offers.filter((o) => o.status === 'new' && !o.gone && o.score >= this.settings.minScore); }
+  unread() { return this.state.offers.filter((o) => o.status === 'new' && !o.gone && !o.closed && o.score >= this.settings.minScore); }
 
   // Raport do naprawiania usterek: stan stron i przykładowe tytuły, bez kluczy i nazwy kanału telefonu.
   report() {
     return {
-      czas: new Date().toISOString(), ofert: this.state.offers.length, wstrzymane: this.settings.paused, offline: this.offline, prog: this.settings.minScore, telefon: { wlaczony: this.settings.phone.on, blad: this.phoneError ?? '', kolejka: this.state.phoneQ.length }, ai: { zapytan: this.state.ai.calls ?? 0, tokenow: this.state.ai.tokens ?? 0, blad: this.ai.lastError }, zapis: this.stateF.error ?? '',
+      czas: new Date().toISOString(), jezyk: this.T().lang, ofert: this.state.offers.length, wstrzymane: this.settings.paused, offline: this.offline, prog: this.settings.minScore, telefon: { wlaczony: this.settings.phone.on, blad: this.phoneError ?? '', kolejka: this.state.phoneQ.length }, ai: { zapytan: this.state.ai.calls ?? 0, tokenow: this.state.ai.tokens ?? 0, blad: this.ai.lastError }, zapis: this.stateF.error ?? '',
       odkrywanie: { ostatnio: this.state.disc.doneAt ?? 0, blad: this.state.disc.error ?? '', znalezione: this.state.found.map((f) => `${f.name} | ${f.url} | ${f.status}`) },
-      zrodla: this.sources().map((s) => { const r = this.state.src[s.id] ?? {}, l = this.state.offers.filter((o) => o.sourceId === s.id); return { id: s.id, adres: s.url, wlaczone: this.isOn(s), ostatnioOk: r.lastOk ? new Date(r.lastOk).toISOString() : null, pozycji: r.count ?? null, odrzucone: r.dropped ?? 0, bledow: r.fails ?? 0, blad: r.error ?? '', probka: this.samples.get(s.id), oferty: l.slice(-12).map((o) => [o.score, o.title, o.pay, o.location, o.status, o.url, o.date ? new Date(o.date).toISOString() : null, o.notifiedAt ? 'powiadomiono' : ''].join(' | ')) }; }),
+      zrodla: this.sources().map((s) => { const r = this.state.src[s.id] ?? {}, l = this.state.offers.filter((o) => o.sourceId === s.id); return { id: s.id, adres: s.url, wlaczone: this.isOn(s), ostatnioOk: r.lastOk ? new Date(r.lastOk).toISOString() : null, pozycji: r.count ?? null, odrzucone: r.dropped ?? 0, bledow: r.fails ?? 0, blad: r.error ?? '', pelneOpisy: `${l.filter((o) => o.full).length} z ${l.length}${r.detError ? ', ' + makeT('pl')(r.detError) : ''}`, probka: this.samples.get(s.id), oferty: l.slice(-12).map((o) => [o.score, o.title, makeT('pl').pay(o.pay), o.location, o.status, o.url, o.date ? new Date(o.date).toISOString() : null, o.gear?.length ? 'sprzęt: ' + makeT('pl').gear(o.gear, GEAR) : '', o.notifiedAt ? 'powiadomiono' : ''].join(' | ')) }; }),
     };
   }
   view() {

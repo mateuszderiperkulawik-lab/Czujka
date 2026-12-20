@@ -8,7 +8,7 @@ nativeTheme.themeSource = process.env.THEME ?? 'light';
 import('../main.js').then(() => app.whenReady()).then(run).catch((e) => { console.log('PADLO', e); app.exit(1); });
 async function run() { await wait(800);
 const { engine: e, showPopup, showToast, notifyOffers, windows } = globalThis.czujka;
-e.fetchFn = async () => new Response('[]'); e.renderFn = async () => '<a>';
+if (process.env.JEZYK) { e.settings.lang = process.env.JEZYK; } e.fetchFn = async () => new Response('[]'); e.renderFn = async () => '<a>';
 const F = JSON.parse(fs.readFileSync(new URL('../badania/feeds.json', import.meta.url), 'utf8'));
 const now = Date.now(); let k = 0;
 for (const s of e.sources()) {
@@ -20,6 +20,8 @@ for (const s of e.sources()) {
 e.state.offers.sort((a, b) => a.foundAt - b.foundAt);
 Object.assign(e.rt('olx-tester-zdalna'), { error: 'Serwis ma awarię (kod 503).', fails: 4 });
 e.state.offers.push({ ...e.state.offers.at(-1), id: 'zla', title: 'Tester aplikacji bankowych, zarobek od ręki', url: 'https://example.com/x', sourceName: 'OLX: zdalnie, tester', score: 60, level: 'good', pay: '300 zł / h', location: 'Polska, zdalnie', foundAt: now, status: 'new', why: ['W tytule: tester'], warn: ['Nikt uczciwy nie prosi o kod BLIK. Podanie kodu to oddanie pieniędzy.'] });
+// Sprzęt: pewny, prawdopodobny i taki, którego użytkownik nie ma.
+for (const [i, g] of [[-2, [{ id: 'camera', sure: true }, { id: 'mic', sure: true }, { id: 'headset', sure: false }]], [-4, [{ id: 'windows', sure: true }, { id: 'xbox', sure: true, lack: true }]], [-6, [{ id: 'mic', sure: false }]]]) e.state.offers.at(i).gear = g;
 e.state.found.push({ id: 'f1', site: 'x', name: 'Babel Audio', desc: 'Nagrania rozmów i ocena mowy. Typical pay: $18/hr', url: 'https://aitrainer.work/platforms/babel-audio', category: 'ai', list: 'aitrainer.work', n: 0, ctx: [], status: 'new' }, { id: 'f2', site: 'y', name: 'Sovrano AI', desc: 'Barcelona-based network, 23 European languages', url: 'https://aitrainer.work/platforms/sovrano-ai', category: 'ai', list: 'aitrainer.work', n: 0, ctx: [], status: 'new' });
 e.settings.phone.on = true; e.emit('changed'); await wait(900);
 const { win } = windows(); const js = (c, w = win) => w.webContents.executeJavaScript(c);
@@ -28,10 +30,10 @@ const shot = async (w, n) => { await wait(350); fs.writeFileSync(`${OUT}/${n}.pn
 await shot(win, '1-oferty');
 await js(`document.querySelector('.krok .link').click()`); await wait(500); await js(`document.querySelectorAll('.tyt')[1].click()`); await shot(win, '2-oferta');
 globalThis.czujka.upd.next = { version: '1.2.0', notes: 'Nowe źródła ofert i drobne poprawki.' }; e.emit('changed'); await wait(500); await js(`document.querySelector('#main').scrollTop=0`); await shot(win, '0-aktualizacja'); globalThis.czujka.upd.next = null;
-const go = async (p, t) => { win.webContents.send('go', p); await wait(400); if (t) { await js(`[...document.querySelectorAll('.zakladki button')].find(b=>b.textContent.startsWith('${t}')).click()`); await wait(200); } };
+const go = async (p, t) => { win.webContents.send('go', p); await wait(400); if (t) { await js(`[...document.querySelectorAll('.zakladki button')].find(b=>b.textContent.includes('${t}')).click()`); await wait(200); } };
 await go('strony', 'Polecane'); await js(`document.querySelector('.poz-l .link').click()`); await shot(win, '3-platformy');
 await go('strony', 'Pilnowane'); await shot(win, '4-pilnowane'); await go('strony', 'Nowo'); await shot(win, '5-znalezione');
-await js(`[...document.querySelectorAll('button')].find(b=>b.textContent==='Dodaj wiele naraz').click()`); await shot(win, '6-dialog'); await js(`document.querySelector('dialog').close()`);
+await js(`[...document.querySelectorAll('button')].find(b=>b.textContent.includes('Dodaj wiele naraz')).click()`); await shot(win, '6-dialog'); await js(`document.querySelector('dialog').close()`);
 await go('ustawienia'); await shot(win, '7-ustawienia'); await js(`document.querySelector('#main').scrollTop=640`); await shot(win, '8-ustawienia'); await js(`document.querySelector('.sprzet').scrollIntoView({block:'center'})`); await shot(win, '8b-sprzet'); await js(`document.querySelector('#main').scrollTop=9999`); await shot(win, '9-ustawienia');
 const good = e.state.offers.filter((o) => o.score > 70).slice(-3); showPopup([e.state.offers.at(-1), ...good]); await wait(900); await shot(windows().popup, '10-popup');
 await js(`document.querySelectorAll('.gora button')[1].click()`, windows().popup); await shot(windows().popup, '11-popup');
@@ -48,6 +50,21 @@ for (const t of ['zimorodek', 'kanarek', 'papuga', 'kontrast']) { await js(`[...
 await js(`(()=>{const c=document.querySelectorAll('input[type=color]'); const set=(i,v)=>{c[i].value=v;c[i].dispatchEvent(new Event('input',{bubbles:true}))}; set(0,'#ffcc00'); set(1,'#ffff66'); set(2,'#ffee00')})()`); await wait(300); await js(`[...document.querySelectorAll('.wlasny button')][0].click()`); await wait(600); await shot(win, '24-wlasny'); console.log('WLASNY', JSON.stringify(e.settings.look));
 e.update({ paused: true }); await wait(500); await shot(win, '14-pauza');
 await go('oferty'); const b1 = await js(`window.__b = document.querySelector('#nav button.poz'); 1`); e.emit('changed'); await wait(500); console.log('PRZYCISK STABILNY', await js(`window.__b === document.querySelector('#nav button.poz')`));
+if (process.env.TLUMACZENIA) {
+  // Ciasne miejsca w każdym języku: szukamy tekstu, który nie mieści się w przycisku albo rozpycha okno.
+  win.setSize(1080, 760); e.update({ paused: false, welcomed: false, look: { theme: 'czajka' } });
+  for (const l of ['pl', 'en', 'de', 'uk', 'es', 'fr', 'it', 'pt']) { e.update({ lang: l }); await windows().win.webContents.executeJavaScript('1'); globalThis.czujka.lang(); await wait(500);
+    for (const [w, hh] of [[1080, 760], [430, 640]]) { win.setSize(w, hh); for (const p of ['oferty', 'strony', 'ustawienia']) { win.webContents.send('go', p); await wait(260); const bad = await js(`(()=>{const m=document.querySelector('#main');const o=[];if(m.scrollWidth>m.clientWidth+1)o.push('OKNO +'+(m.scrollWidth-m.clientWidth));for(const b of document.querySelectorAll('button,select,.et,h1,h3')){const r=b.getBoundingClientRect();if(b.scrollWidth>b.clientWidth+2&&b.clientWidth)o.push('ciasno: '+b.textContent.slice(0,50));if(r.right>innerWidth+1&&r.width)o.push('poza oknem: '+b.textContent.slice(0,50))}return [...new Set(o)]})()`); if (bad.length) console.log('UKŁAD', l, w, p, JSON.stringify(bad)); if (w === 1080) { await js(`document.querySelector('#main').scrollTop=0`); await shot(win, `j-${l}-${p}`); } } }
+    win.setSize(1080, 760); await go('strony'); await js(`document.querySelectorAll('.zakladki button')[1].click()`); await wait(200); await shot(win, `j-${l}-pilnowane`); await js(`document.querySelectorAll('.zakladki button')[0].click()`);
+    showPopup([e.state.offers.find((o) => o.why.length && o.against.length && o.gear.length) ?? e.state.offers[0], e.state.offers[1]]); await wait(800); await shot(windows().popup, `j-${l}-popup`); }
+}
+if (process.env.PSEUDO) {
+  // Pseudotłumaczenie: każdy tekst w nawiasach, więc widać na ekranie wszystko, co pominęliśmy.
+  const scan = (w) => js(`(()=>{const o=new Set();const go=(e)=>{for(const n of e.childNodes){if(n.nodeType===3){const t=n.textContent.trim();if(/\\p{L}{3,}/u.test(t)&&!/[⟦⟧]/.test(t))o.add(t.slice(0,90))}else if(n.nodeType===1&&!/SCRIPT|STYLE/.test(n.tagName)){for(const a of ['placeholder','aria-label']){const v=n.getAttribute(a);if(v&&!/⟦/.test(v))o.add(a+': '+v)}go(n)}}};go(document.body);return [...o]})()`, w);
+  win.setSize(1080, 760); e.update({ paused: false }); e.state.found.push({ id: 'f9', site: 'z', name: 'Nowa', desc: 'd', url: 'https://x.pl', category: 'gigs', n: 2, ctx: [], status: 'new' }); e.emit('changed'); await wait(500);
+  for (const [p, t] of [['oferty'], ['strony', 'Polecane'], ['strony', 'Pilnowane'], ['strony', 'Nowo'], ['ustawienia']]) { win.webContents.send('go', p); await wait(400); if (t) { await js(`[...document.querySelectorAll('.zakladki button')].find(b=>b.textContent.includes('${t}'))?.click()`); await wait(300); } console.log('POMINIĘTE', p, t ?? '', JSON.stringify(await scan(win))); }
+  showPopup([e.state.offers.find((o) => o.why.length && o.against.length) ?? e.state.offers[0], e.state.offers[1]]); await wait(900); console.log('POMINIĘTE popup', JSON.stringify(await scan(windows().popup)));
+}
 console.log('BLEDY', JSON.stringify(errs)); console.log('WIDOK', JSON.stringify(e.view().status));
 app.exit(0);
 }

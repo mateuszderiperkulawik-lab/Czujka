@@ -5,22 +5,31 @@ const feeds = Object.fromEntries(rd('feeds.json').map((x) => [x.id, x]));
 const olx = { adapter: 'olx', not: ['prowizj', 'sprzeda', 'handlow', 'telemarket', 'fotowolt', 'ubezpiecz', '\\bmlm\\b', 'okien', 'okna', 'klientow b2b', 'leadow', 'finans', 'doradc', 'bez sufitu', 'inkasent', '\\bagent', 'przedstawiciel', 'kredyt', 'inwestyc', 'kierowc', 'dostawcz', 'opiekun', 'kosmet', 'fryzj', 'nieruchomosc'] };
 const fl = { adapter: 'freelancer', gapSec: 8 };
 const at = (item) => ({ type: 'html', html: { itemSelector: item, titleSelector: 'h3', urlSelector: 'a[href]', paySelector: 'p' }, not: ['\\brefer\\b', '\\bintroduce\\b', '\\bus[ -]based\\b', '^\\[?(us|uk)\\b', 'us & canadian', '\\bphd\\b', 'military', 'onet occupation'] });
+// Skąd wziąć pełny opis oferty, gdy lista podaje sam tytuł.
+const wk = (acc) => ({ type: 'json', match: 'workable\\.com/(?:[^/]+/)?j/([A-Za-z0-9]+)', url: `https://apply.workable.com/api/v2/accounts/${acc}/jobs/$1`, path: ['description', 'requirements', 'benefits'], gapSec: 20 });
+const aitrainer = [
+  { type: 'html', match: '^https://aitrainer\\.work/jobs/', select: 'main h2', heads: ['Before you apply', 'About this role', 'Requirements'], gapSec: 10 },
+  { type: 'html', match: 'terac\\.com/opportunities/([\\w-]+)', url: 'https://terac.com/opportunities/$1', select: 'main', cut: 'Posted by Terac', gapSec: 15 },
+  { type: 'html', match: 'mercor\\.com/.*(list_[\\w-]+)', url: 'https://work.mercor.com/jobs/$1', select: 'main article||main', cut: 'Contract and Payment Terms', closed: 'no longer accepting applications', gapSec: 15 },
+];
+// Testerzy gier czytają w ogłoszeniu o konsolach studia, których nie muszą mieć.
+const studio = { gearOnly: ['camera', 'mic', 'headset'] };
 const D = {
   'utest-projects': ['uTest: otwarte projekty', 'Projekty testowe uTest dostępne dla osób z Polski. Do udziału potrzebne jest darmowe konto.', { adapter: 'utest', everyMin: 10, bonus: 14 }],
-  'workable-side-lqa': ['Side: testerzy gier', 'Testowanie językowe gier na zlecenie, także zdalnie.', { adapter: 'workable', full: true, everyMin: 60, bonus: 4, titleMust: ['tester', 'lqa', '\\bqa\\b', 'play ?test'] }],
-  'workable-keywords': ['Keywords Studios: testerzy gier', 'Duża firma testująca gry. Ma biuro w Katowicach, więc część ofert jest na miejscu.', { adapter: 'workable', full: true, everyMin: 60, bonus: 4, titleMust: ['tester', 'lqa', 'playtest'] }],
+  'workable-side-lqa': ['Side: testerzy gier', 'Testowanie językowe gier na zlecenie, także zdalnie.', { adapter: 'workable', full: true, everyMin: 60, bonus: 4, titleMust: ['tester', 'lqa', '\\bqa\\b', 'play ?test'], detail: wk('sideinc'), ...studio }],
+  'workable-keywords': ['Keywords Studios: testerzy gier', 'Duża firma testująca gry. Ma biuro w Katowicach, więc część ofert jest na miejscu.', { adapter: 'workable', full: true, everyMin: 60, bonus: 4, titleMust: ['tester', 'lqa', 'playtest'], detail: wk('keywords-intl1'), ...studio }],
   'lever-lionbridge-poland': ['Lionbridge: zadania dla Polski', 'Płatne ankiety, nagrania i ocena danych dla AI.', { adapter: 'lever', full: true, everyMin: 20, bonus: 8 }],
-  'userinterviews-studies': ['User Interviews: płatne badania', 'Rozmowy i testy produktów po angielsku. Na stronie badania sprawdź, czy przyjmuje osoby z Polski.', { type: 'html', render: true, everyMin: 20, bonus: 10, html: { itemSelector: "*:has(> a[href^='/projects/'][href$='/apply'])", titleSelector: 'h2', urlSelector: "a[href^='/projects/'][href$='/apply']", paySelector: "aside, [role='complementary']" }, notRaw: ['\\b(TX|CA|NY|FL|USA?|UK)\\b'], not: [ 'deutschland', 'nurse', 'physician', 'medicare', 'in[- ]person'] }],
+  'userinterviews-studies': ['User Interviews: płatne badania', 'Rozmowy i testy produktów po angielsku. Na stronie badania sprawdź, czy przyjmuje osoby z Polski.', { type: 'html', render: true, everyMin: 20, bonus: 10, whole: true, html: { itemSelector: "a[href^='/projects/'][href$='/apply']:has(h2)", card: true, titleSelector: 'h2', urlSelector: "a[href^='/projects/'][href$='/apply']", paySelector: "aside, [role='complementary']", tagSelector: 'li', drop: "h2, aside, [role='complementary'], a, button" }, notRaw: ['\\b(TX|CA|NY|FL|USA?|UK)\\b'], not: [ 'deutschland', 'nurse', 'physician', 'medicare', 'in[- ]person'] }],
   'ashby-terac': ['Terac: płatne badania', 'Wywiady i badania. Większość jest dla USA, więc Czujka pokaże tylko szerzej dostępne.', { adapter: 'ashby', full: true, everyMin: 60, bonus: 0 }],
-  'aitrainer-work-gigs': ['aitrainer.work: jednorazowe zadania', 'Zbiór krótkich zadań i ankiet z Terac i Mercor.', { ...at('article:has(h3):has(a[href])'), everyMin: 60, bonus: 6, full: true }],
-  'aitrainer-work-polish': ['aitrainer.work: praca z polskim', 'Zbiór ofert trenowania AI dla osób mówiących po polsku, z wielu platform. Stawki bywają szacunkowe.', { ...at("article:has(h3):has(a[href^='/jobs/'])"), everyMin: 60, bonus: 22, full: true }],
+  'aitrainer-work-gigs': ['aitrainer.work: jednorazowe zadania', 'Zbiór krótkich zadań i ankiet z Terac i Mercor.', { ...at('article:has(h3):has(a[href])'), everyMin: 60, bonus: 6, full: true, detail: aitrainer }],
+  'aitrainer-work-polish': ['aitrainer.work: praca z polskim', 'Zbiór ofert trenowania AI dla osób mówiących po polsku, z wielu platform. Stawki bywają szacunkowe.', { ...at("article:has(h3):has(a[href^='/jobs/'])"), everyMin: 60, bonus: 22, full: true, detail: aitrainer }],
   'lever-welo-poland': ['Welo Data: oferty dla Polski', 'Ocena i opisywanie danych dla AI.', { adapter: 'lever', full: true, everyMin: 20, bonus: 6 }],
   'lever-rws-trainai': ['RWS TrainAI', 'Projekty oceny danych i tekstów dużej firmy tłumaczeniowej.', { adapter: 'lever', team: 'TrainAI', full: true, everyMin: 45, bonus: 4 }],
   'ashby-lilt': ['LILT: trenowanie AI i języki', 'Zlecenia dla osób znających języki, także polski.', { adapter: 'ashby', full: true, everyMin: 360, maxMb: 25, bonus: 2 }],
   'ashby-10xteam': ['10x Team: trener AI na zlecenie', 'Praca 8–20 godzin w tygodniu przy ocenie odpowiedzi AI.', { adapter: 'ashby', full: true, everyMin: 120, bonus: -6, skipBoost: ['AI train*'] }],
-  'greenhouse-meridial': ['Meridial: trener AI', 'Projekty firmy Invisible, często dostępne z całego świata.', { adapter: 'greenhouse', full: true, everyMin: 60, bonus: 2, skipBoost: ['AI train*'] }],
-  'workable-mindrift': ['Mindrift', 'Ocena i tworzenie danych dla AI.', { adapter: 'workable', full: true, everyMin: 180, bonus: 6, not: ['lab (test|report|result)', 'lab report', 'medical', 'in[- ]person'] }],
-  'workable-volga': ['Volga Partners: ocena AI i badania', 'Ocena odpowiedzi AI i płatne badania.', { adapter: 'workable', full: true, everyMin: 60, bonus: 2 }],
+  'greenhouse-meridial': ['Meridial: trener AI', 'Projekty firmy Invisible, często dostępne z całego świata.', { adapter: 'greenhouse', full: true, detail: { type: 'json', match: '(?:jobs/|gh_jid=)(\\d+)', url: 'https://boards-api.greenhouse.io/v1/boards/agency/jobs/$1', path: ['content'], gapSec: 10 }, everyMin: 60, bonus: 2, skipBoost: ['AI train*'] }],
+  'workable-mindrift': ['Mindrift', 'Ocena i tworzenie danych dla AI.', { adapter: 'workable', full: true, everyMin: 180, bonus: 6, not: ['lab (test|report|result)', 'lab report', 'medical', 'in[- ]person'], detail: wk('toloka-ai') }],
+  'workable-volga': ['Volga Partners: ocena AI i badania', 'Ocena odpowiedzi AI i płatne badania.', { adapter: 'workable', full: true, everyMin: 60, bonus: 2, detail: wk('volga-partners') }],
   'himalayas-annotation': ['Himalayas: opisywanie danych', 'Kontrakty zdalne otwarte dla Polski lub całego świata.', { adapter: 'himalayas', everyMin: 30, bonus: 2 }],
   'himalayas-ai-trainer': ['Himalayas: trener AI', 'Kontrakty m.in. z Mercor i Alignerr, otwarte dla Polski lub całego świata.', { adapter: 'himalayas', everyMin: 60, bonus: 2, gapSec: 10, skipBoost: ['AI train*'] }],
   'olx-dodatkowa-zdalna': ['OLX: praca dodatkowa zdalna', 'Ogłoszenia po polsku. Bez ofert prowizyjnych i sprzedażowych.', { ...olx, everyMin: 10, bonus: -5 }],
@@ -54,4 +63,10 @@ console.log(src.length, 'źródeł');
 import { createRequire } from 'node:module';
 const A = createRequire(import.meta.url)('../data/aktualizacje.json'), g = (f) => JSON.parse(fs.readFileSync(new URL('../data/' + f, import.meta.url), 'utf8'));
 fs.mkdirSync(new URL('../dane/', import.meta.url), { recursive: true });
-fs.writeFileSync(new URL('../dane/pakiet.json', import.meta.url), JSON.stringify({ wydanie: A.wydanie, minWersja: '1.1.0', sources: g('zrodla.json'), platforms: g('platformy.json'), warnings: g('ostrzezenia.json'), discovery: g('odkrywanie.json') }, null, 1));
+// Do pakietu dokładamy tłumaczenia opisów stron, platform i ostrzeżeń.
+const texts = new Set([...g('zrodla.json').flatMap((x) => [x.name, x.note]), ...g('platformy.json').flatMap((p) => [p.summary, p.payNote, p.payout, p.minPayout, p.notify, p.rulesNote, p.risk]), ...g('ostrzezenia.json').map((w) => w.reason)].filter(Boolean));
+const I = new URL('../i18n/', import.meta.url), tr = {};
+for (const f of fs.existsSync(I) ? fs.readdirSync(I).filter((x) => /^[a-z]{2}\.json$/.test(x)).sort() : []) tr[f.slice(0, 2)] = Object.fromEntries(Object.entries(JSON.parse(fs.readFileSync(new URL(f, I), 'utf8'))).filter(([k]) => texts.has(k)));
+fs.writeFileSync(new URL('../dane/pakiet.json', import.meta.url), JSON.stringify({ wydanie: A.wydanie, minWersja: '1.3.0', sources: g('zrodla.json'), platforms: g('platformy.json'), warnings: g('ostrzezenia.json'), discovery: g('odkrywanie.json'), tr }, null, 1));
+// Mały plik z samym numerem: aplikacja pobiera cały pakiet dopiero, gdy numer wzrośnie.
+fs.writeFileSync(new URL('../dane/wydanie.json', import.meta.url), JSON.stringify({ wydanie: A.wydanie }) + '\n');

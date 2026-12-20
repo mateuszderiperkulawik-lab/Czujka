@@ -1,15 +1,15 @@
 body { background: var(--papier); }
 main { display: flex; flex-direction: column; height: 100%; }
 .tresc { flex: 1; overflow: auto; padding: 1.375rem 1.5rem 1rem; display: grid; gap: .875rem; align-content: start; }
-.gora { display: flex; justify-content: space-between; align-items: center; gap: .75rem; font-size: .875rem; }
+.gora { display: flex; justify-content: space-between; align-items: center; gap: .75rem; font-size: .9375rem; }
 .gora .m { display: flex; align-items: center; gap: .5625rem; font-weight: 600; }
 h1 { font-size: 1.5rem; overflow-wrap: anywhere; }
-.stawka { font: 650 1.1875rem/1.3 var(--f-tytul); color: var(--fiolet); }
+.stawka { font: 650 1.25rem/1.3 var(--f); color: var(--fiolet); }
 ul { margin: 0; padding: 0; list-style: none; display: grid; gap: .1875rem; }
 .uwaga { background: var(--rdza-tlo); color: var(--rdza); border-radius: .375rem; padding: .5625rem .75rem; font-weight: 550; }
 .opis { white-space: pre-line; overflow-wrap: anywhere; border-top: 1px solid var(--linia); padding-top: .875rem; }
 .dol { padding: .875rem 1.5rem 1.125rem; border-top: 1px solid var(--linia); display: grid; gap: .625rem; background: var(--papier); }
-a.idz { display: block; text-align: center; background: var(--fiolet); color: var(--na-fiolecie); text-decoration: none; padding: .75rem 1rem; border-radius: .5rem; font: 650 1.0625rem/1.3 var(--f-tytul); cursor: pointer; }
-a.idz small { display: block; font: 450 .8125rem/1.4 var(--f); opacity: .9; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-a.idz:hover { filter: brightness(1.1); }
+a.idz { display: block; text-align: center; background: var(--fiolet); color: var(--na-fiolecie); text-decoration: none; padding: .75rem 1rem; border-radius: .5rem; font: 650 1.0625rem/1.3 var(--f); cursor: pointer; }
+a.idz small { display: block; font: 450 .875rem/1.4 var(--f); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+a.idz:hover { background: color-mix(in srgb, var(--fiolet) 88%, white); }
 .rzad { display: flex; gap: .5rem; justify-content: space-between; }

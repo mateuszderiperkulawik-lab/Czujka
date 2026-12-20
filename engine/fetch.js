@@ -1,4 +1,5 @@
 // Grzeczne pobieranie: przedstawia się, pyta tylko o zmiany i zwalnia, gdy serwis o to prosi.
+import { m, Msg } from '../ui/i18n.js';
 export const UA = 'Czujka/1.0 (osobisty czytnik ogloszen; desktop)';
 const MAX_MB = 6;
 
@@ -25,7 +26,7 @@ export async function getText(url, { fetchFn = fetch, cache = {}, timeout = 2500
       const { done, value } = await r.read();
       if (done) break;
       size += value.length;
-      if (size > maxMb * 1048576) { r.cancel().catch(() => {}); throw new Error('Strona jest za duża, żeby jej pilnować'); }
+      if (size > maxMb * 1048576) { r.cancel().catch(() => {}); throw new Msg('Strona jest za duża, żeby jej pilnować'); }
       chunks.push(value);
     }
   }
@@ -38,17 +39,18 @@ export async function getText(url, { fetchFn = fetch, cache = {}, timeout = 2500
 }
 
 export function explain(e) {
+  if (e?.code && Array.isArray(e.code)) return e.code;
   if (e instanceof HttpError) {
-    if (e.status === 429) return 'Serwis prosi o rzadsze sprawdzanie. Czujka sama zwolni.';
-    if (e.status === 401 || e.status === 403) return 'Serwis nie wpuszcza czytnika (kod ' + e.status + ').';
-    if (e.status === 404 || e.status === 410) return 'Pod tym adresem nie ma już listy (kod ' + e.status + ').';
-    if (e.status >= 500) return 'Serwis ma awarię (kod ' + e.status + ').';
-    return 'Serwis odpowiedział kodem ' + e.status + '.';
+    if (e.status === 429) return m('Serwis prosi o rzadsze sprawdzanie. Czujka sama zwolni.');
+    if (e.status === 401 || e.status === 403) return m('Serwis nie wpuszcza czytnika (kod {k}).', { k: String(e.status) });
+    if (e.status === 404 || e.status === 410) return m('Pod tym adresem nie ma już listy (kod {k}).', { k: String(e.status) });
+    if (e.status >= 500) return m('Serwis ma awarię (kod {k}).', { k: String(e.status) });
+    return m('Serwis odpowiedział kodem {k}.', { k: String(e.status) });
   }
-  const m = String(e?.cause?.code ?? e?.message ?? e);
-  if (e?.name === 'TimeoutError' || /timeout|ETIMEDOUT/i.test(m)) return 'Serwis nie odpowiedział na czas.';
-  if (/INTERNET_DISCONNECTED|ENOTFOUND|EAI_AGAIN|NAME_NOT_RESOLVED|NETWORK_CHANGED/i.test(m)) return 'Brak połączenia z internetem albo strona nie istnieje.';
-  if (/JSON|Unexpected token/i.test(m)) return 'Serwis zmienił format odpowiedzi.';
-  return m.slice(0, 160);
+  const x = String(e?.cause?.code ?? e?.message ?? e);
+  if (e?.name === 'TimeoutError' || /timeout|ETIMEDOUT/i.test(x)) return m('Serwis nie odpowiedział na czas.');
+  if (/INTERNET_DISCONNECTED|ENOTFOUND|EAI_AGAIN|NAME_NOT_RESOLVED|NETWORK_CHANGED/i.test(x)) return m('Brak połączenia z internetem albo strona nie istnieje.');
+  if (/JSON|Unexpected token/i.test(x)) return m('Serwis zmienił format odpowiedzi.');
+  return m(x.slice(0, 160));
 }
 export const isOffline = (e) => /INTERNET_DISCONNECTED|ENOTFOUND|EAI_AGAIN|NAME_NOT_RESOLVED|NETWORK_CHANGED|ENETUNREACH/i.test(String(e?.cause?.code ?? '') + String(e?.message ?? ''));

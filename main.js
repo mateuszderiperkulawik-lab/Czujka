@@ -6,13 +6,20 @@ import { Engine } from './engine/engine.js';
 import { safeUrl } from './engine/text.js';
 import { HttpError, explain } from './engine/fetch.js';
 import { checkRelease, checkPack, download } from './engine/update.js';
-import { GEAR, gearText } from './engine/gear.js';
+import { GEAR } from './engine/gear.js';
+import { makeT, pickLang, Msg } from './ui/i18n.js';
 import { spawn } from 'node:child_process';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const MAC = process.platform === 'darwin', WIN = process.platform === 'win32';
 const APP_ID = 'pl.czujka.app', CLSID = '{7C1F6A52-3B0E-4D6B-9E57-2A9D41C0B8E3}';
 const ui = (f) => path.join(here, 'ui', f);
+
+/* ---------- język ---------- */
+const dicts = new Map();
+function dictOf(l) { if (!dicts.has(l)) { let d = {}; if (l !== 'pl') try { d = JSON.parse(fs.readFileSync(l === 'en' && process.env.CZUJKA_PSEUDO ? process.env.CZUJKA_PSEUDO : path.join(here, 'i18n', l + '.json'), 'utf8')); } catch (e) { console.error(e); } dicts.set(l, d); } return { ...dicts.get(l), ...engine?.packF.data.tr?.[l] }; }
+let T = makeT('pl');
+function setLang() { const l = pickLang(engine.settings.lang, app.getPreferredSystemLanguages()); T = makeT(l, dictOf(l), l === 'pl' || l === 'en' ? {} : dictOf('en')); }
 const data = (f) => JSON.parse(fs.readFileSync(path.join(here, 'data', f), 'utf8'));
 
 if (process.env.CZUJKA_DIR) app.setPath('userData', process.env.CZUJKA_DIR);
@@ -29,7 +36,7 @@ function loadKey() { try { const b = fs.readFileSync(keyFile()); key = safeStora
 function saveKey(k) {
   key = String(k ?? '').trim();
   if (!key) { fs.rmSync(keyFile(), { force: true }); return; }
-  if (!safeStorage.isEncryptionAvailable()) throw new Error('System nie pozwala bezpiecznie zapisać klucza.');
+  if (!safeStorage.isEncryptionAvailable()) throw new Msg('System nie pozwala bezpiecznie zapisać klucza.');
   fs.writeFileSync(keyFile(), safeStorage.encryptString(key), { mode: 0o600 });
 }
 
@@ -71,7 +78,7 @@ function showPopup(list, at = 0) {
   popupList = list; popupAt = at;
   if (toast && !toast.isDestroyed()) toast.hide();
   if (!popup || popup.isDestroyed()) {
-    popup = new BrowserWindow({ width: 460, height: 600, minWidth: 380, minHeight: 420, show: false, title: 'Nowa oferta', backgroundColor: '#fafcfa', alwaysOnTop: true, fullscreenable: false, minimizable: false, maximizable: false, autoHideMenuBar: true, icon: WIN ? path.join(here, 'build', 'icon.ico') : undefined, webPreferences: prefs });
+    popup = new BrowserWindow({ width: 460, height: 600, minWidth: 380, minHeight: 420, show: false, title: T('Nowa oferta'), backgroundColor: '#fafcfa', alwaysOnTop: true, fullscreenable: false, minimizable: false, maximizable: false, autoHideMenuBar: true, icon: WIN ? path.join(here, 'build', 'icon.ico') : undefined, webPreferences: prefs });
     harden(popup);
     popup.loadFile(ui('popup.html'), lookQuery());
     popup.once('ready-to-show', () => { popup.show(); popup.focus(); if (MAC) app.focus({ steal: true }); });
@@ -96,7 +103,6 @@ function showToast(list) {
 }
 
 /* ---------- powiadomienia ---------- */
-const pl = (n, a, b, c) => `${n} ${n === 1 ? a : n % 10 >= 2 && n % 10 <= 4 && !(n % 100 >= 12 && n % 100 <= 14) ? b : c}`;
 let lastClick = 0, noteError = '', shown = 0, clicked = 0;
 function systemNote({ id, title, body, onClick, onFail, silent }) {
   if (!Notification.isSupported()) return onFail();
@@ -115,17 +121,17 @@ function notifyOffers({ offers, more, all }) {
   if (s.notify === 'system' || s.notify === 'both') {
     let failed = false;
     const fail = () => { systemBroken = true; if (!failed && !own) { failed = true; showToast(all); if (s.sound) shell.beep(); } send('changed'); };
-    offers.forEach((o, i) => systemNote({ id: o.id === 'proba' ? undefined : o.id, title: o.title.slice(0, 120), body: [o.pay, o.sourceName, o.gear?.length && 'Sprzęt: ' + gearText(o.gear)].filter(Boolean).join(', ') + (o.warn[0] ? '\nUwaga: ' + o.warn[0] : o.ai?.note ? '\n' + o.ai.note : o.why[0] ? '\n' + o.why[0] : ''), silent: !s.sound || i > 0, onClick: () => showPopup(all, all.indexOf(o)), onFail: fail }));
-    if (more) systemNote({ title: `Jeszcze ${pl(more, 'nowa oferta', 'nowe oferty', 'nowych ofert')}`, body: 'Kliknij, żeby je przejrzeć.', silent: true, onClick: () => showPopup(all, offers.length), onFail: fail });
+    offers.forEach((o, i) => systemNote({ id: o.id === 'proba' ? undefined : o.id, title: o.title.slice(0, 120), body: ((l) => [l.slice(0, 3).filter(Boolean).join(', '), l[3]].filter(Boolean).join('\n'))(engine.lines(o)), silent: !s.sound || i > 0, onClick: () => showPopup(all, all.indexOf(o)), onFail: fail }));
+    if (more) systemNote({ title: T.n(more, 'Jeszcze {n} nowa oferta|Jeszcze {n} nowe oferty|Jeszcze {n} nowych ofert'), body: T('Kliknij, żeby je przejrzeć.'), silent: true, onClick: () => showPopup(all, offers.length), onFail: fail });
   }
 }
 function notifyFound(list) {
-  const title = `Znalazłam ${pl(list.length, 'nową stronę', 'nowe strony', 'nowych stron')} do zarabiania`;
+  const title = T.n(list.length, 'Znalazłam {n} nową stronę do zarabiania|Znalazłam {n} nowe strony do zarabiania|Znalazłam {n} nowych stron do zarabiania');
   const body = list.slice(0, 4).map((f) => f.name).join(', ');
   if (engine.inQuiet()) return;
   systemNote({ title, body, silent: true, onClick: () => showMain('znalezione'), onFail: () => {} });
 }
-const sample = () => ({ id: 'proba', sourceId: 'proba', sourceName: 'Próba', category: 'testing', title: 'Próbna oferta: test nowej gry na PC', url: 'https://example.com/', text: 'Tak wygląda oferta po kliknięciu powiadomienia. Prawdziwe oferty mają tu opis ze strony, a przycisk poniżej prowadzi prosto do zadania.', location: 'Online', pay: '15 € / h', score: 90, level: 'great', why: ['W tytule: test, gry', 'Podana stawka'], against: [], warn: [], foundAt: Date.now(), date: Date.now(), status: 'new' });
+const sample = () => ({ id: 'proba', sourceId: 'proba', sourceName: T('Próba'), category: 'testing', title: T('Próbna oferta: test nowej gry na PC'), url: 'https://example.com/', text: T('Tak wygląda oferta po kliknięciu powiadomienia. Prawdziwe oferty mają tu opis ze strony, a przycisk poniżej prowadzi prosto do zadania.'), location: 'Online', pay: { lo: 15, hi: 15, cur: 'EUR', per: 'h' }, score: 90, level: 'great', why: [['Podana stawka']], against: [], warn: [], foundAt: Date.now(), date: Date.now(), status: 'new', gear: [{ id: 'mic', sure: true }, { id: 'headset', sure: true }] });
 
 // Kliknięcia w powiadomienia sprzed ponownego uruchomienia aplikacji.
 function reviveNotes() {
@@ -152,13 +158,13 @@ function refreshTray() {
   if (!tray) return;
   const s = engine.settings, v = engine.unread();
   const cut = (t) => (t.length > 52 ? t.slice(0, 51) + '…' : t).replace(/&/g, '&&');
-  tray.setToolTip(s.paused ? 'Czujka: wstrzymana' : v.length ? `Czujka: ${pl(v.length, 'nowa oferta', 'nowe oferty', 'nowych ofert')}` : 'Czujka pilnuje');
+  tray.setToolTip(s.paused ? 'Czujka: ' + T('Pilnowanie wstrzymane') : v.length ? 'Czujka: ' + T.n(v.length, '{n} nowa oferta|{n} nowe oferty|{n} nowych ofert') : 'Czujka');
   tray.setContextMenu(Menu.buildFromTemplate([
-    { label: 'Otwórz Czujkę', click: () => showMain() }, { type: 'separator' },
+    { label: T('Otwórz Czujkę'), click: () => showMain() }, { type: 'separator' },
     ...v.slice(-5).reverse().map((o) => ({ label: cut(o.title), click: () => showPopup([o]) })), ...(v.length ? [{ type: 'separator' }] : []),
-    { label: 'Sprawdź teraz', enabled: !s.paused, click: () => engine.checkNow() },
-    { label: s.paused ? 'Wznów pilnowanie' : 'Wstrzymaj pilnowanie', click: () => engine.update({ paused: !s.paused }) },
-    { type: 'separator' }, { label: 'Zakończ', click: () => { quitting = true; app.quit(); } },
+    { label: T('Sprawdź teraz'), enabled: !s.paused, click: () => engine.checkNow() },
+    { label: s.paused ? T('Wznów pilnowanie') : T('Wstrzymaj pilnowanie'), click: () => engine.update({ paused: !s.paused }) },
+    { type: 'separator' }, { label: T('Zakończ'), click: () => { quitting = true; app.quit(); } },
   ]));
   if (MAC) app.setBadgeCount(v.length);
 }
@@ -175,17 +181,14 @@ function autostartState() {
 }
 
 /* ---------- polecenia z okien ---------- */
-const PROMPT = () => `Znajdź w internecie 10 działających stron do dorywczego zarabiania online dla osoby mieszkającej w Polsce (badania i ankiety, trenowanie AI, drobne zlecenia, testowanie gier i aplikacji). Sprawdź, czy przyjmują osoby z Polski i czy wypłacają pieniądze. Najlepiej podaj adresy publicznych list ofert albo kanałów RSS, które da się czytać bez logowania.
-O mnie: ${engine.settings.profile.about}
-Pomiń te, które już znam: ${[...engine.knownSites()].slice(0, 150).join(', ')}.
-Odpowiedz samym JSON-em, bez komentarza, w takiej postaci:
-[{"name":"Nazwa","url":"https://...","category":"surveys|ai|gigs|testing","note":"po polsku: co to jest, ile płaci i na co uważać"}]`;
+const PROMPT = () => T('Znajdź w internecie 10 działających stron do dorywczego zarabiania online dla osoby mieszkającej w Polsce (badania i ankiety, trenowanie AI, drobne zlecenia, testowanie gier i aplikacji). Sprawdź, czy przyjmują osoby z Polski i czy wypłacają pieniądze. Najlepiej podaj adresy publicznych list ofert albo kanałów RSS, które da się czytać bez logowania.') + '\n' + T('O mnie: {x}', { x: engine.settings.profile.about }) + '\n' + T('Pomiń te, które już znam: {x}.', { x: [...engine.knownSites()].slice(0, 150).join(', ') }) + '\n' + T('Odpowiedz samym JSON-em, bez komentarza, w takiej postaci:') + `\n[{"name":"…","url":"https://…","category":"surveys|ai|gigs|testing","note":"${T('co to jest, ile płaci i na co uważać')}"}]`;
 
 const str = (x, n = 4000) => String(x ?? '').slice(0, n);
 const handlers = {
   view: () => ({ ...engine.view(), app: { version: app.getVersion(), mac: MAC, hasKey: !!key, autostart: autostartState(), systemBroken, update: { on: !!REPO, next: upd.next && { version: upd.next.version, notes: upd.next.notes }, progress: upd.progress, error: upd.error, at: upd.at, ready: !!upd.ready } } }),
+  dict: () => ({ lang: T.lang, dict: dictOf(T.lang), backup: T.lang === 'pl' || T.lang === 'en' ? {} : dictOf('en') }),
   popup: () => ({ list: popupList.map((o) => engine.state.offers.find((x) => x.id === o.id) ?? o), at: popupAt, gearNames: GEAR }),
-  toast: () => ({ first: toastList?.[0], count: toastList?.length ?? 0 }),
+  toast: () => ({ first: toastList?.[0], count: toastList?.length ?? 0, gearNames: GEAR }),
   toastClick: () => { if (toastList) showPopup(toastList, 0); }, toastClose: () => toast?.hide(),
   popupClose: () => popup?.close(),
   showOffer: (id) => { const o = engine.state.offers.find((x) => x.id === id); if (o) showPopup([o]); },
@@ -194,17 +197,17 @@ const handlers = {
   status: (id, st) => { if (['seen', 'saved', 'unsaved', 'hidden', 'opened'].includes(st)) engine.setStatus(id, st); },
   seenAll: () => engine.markAllSeen(),
   check: () => { engine.checkNow(); },
-  update: (p) => { engine.update(p ?? {}); if (p && 'autostart' in p) applyAutostart(); if (p?.look) applyLook(); },
+  update: (p) => { engine.update(p ?? {}); if (p && 'autostart' in p) applyAutostart(); if (p?.look) applyLook(); if (p && 'lang' in p) { setLang(); send('lang'); appMenu(); refreshTray(); } },
   setSource: (id, on) => engine.setSource(str(id, 80), !!on), removeSource: (id) => engine.removeSource(id), removePlatform: (id) => engine.removePlatform(id),
   addSite: (u, o) => engine.addSite(str(u, 2000), o ?? {}), importText: (t) => engine.importText(str(t, 200000)),
   acceptFound: (id) => engine.acceptFound(id), ignoreFound: (id) => engine.ignoreFound(id), discover: () => engine.discover(true),
   copyPrompt: () => clipboard.writeText(PROMPT()), copy: (t) => clipboard.writeText(str(t)),
   testNote: () => { systemBroken = false; const o = sample(); notifyOffers({ offers: [o], more: 0, all: [o] }); },
-  testPhone: () => engine.phone({ title: 'Czujka jest połączona', message: 'Tu będą przychodzić nowe oferty. Kliknięcie otwiera stronę z zadaniem.', click: 'https://example.com/', priority: 4, tags: ['white_check_mark'], dedupe: false }),
+  testPhone: () => engine.phone({ title: T('Czujka jest połączona'), message: T('Tu będą przychodzić nowe oferty. Kliknięcie otwiera stronę z zadaniem.'), click: 'https://example.com/', priority: 4, tags: ['white_check_mark'], dedupe: false }),
   setKey: async (k) => { const old = key; saveKey(str(k, 400)); if (!key) { engine.ai.modelName = null; engine.emit('changed'); return ''; } engine.ai.blockedUntil = 0; try { return await engine.ai.test(); } catch (e) { saveKey(old); throw e; } finally { engine.emit('changed'); } },
   checkUpdate: async () => { await checkUpdates(true); return upd.next?.version ?? ''; }, installUpdate,
   report: async () => {
-    const r = await dialog.showSaveDialog(win, { title: 'Zapisz raport', defaultPath: path.join(app.getPath('downloads'), 'Czujka-raport.json') });
+    const r = await dialog.showSaveDialog(win, { title: T('Zapisz raport'), defaultPath: path.join(app.getPath('downloads'), 'Czujka-raport.json') });
     if (r.canceled || !r.filePath) return false;
     fs.writeFileSync(r.filePath, JSON.stringify({ wersja: app.getVersion(), system: `${process.platform} ${process.arch} ${process.getSystemVersion()}`, powiadomienia: { systemoweOdrzucone: systemBroken, blad: noteError, pokazane: shown, klikniete: clicked }, autostart: autostartState(), ...engine.report() }, null, 1));
     return true;
@@ -252,16 +255,16 @@ async function renderNow(url, selector) {
 const REPO = data('aktualizacje.json').repo;
 const upd = { next: null, progress: null, error: '', at: 0, ready: '' };
 async function checkUpdates(manual = false) {
-  if (!REPO) { if (manual) throw new Error('Ta wersja nie ma jeszcze ustawionego źródła aktualizacji.'); return; }
+  if (!REPO) { if (manual) throw new Msg('Ta wersja nie ma jeszcze ustawionego źródła aktualizacji.'); return; }
   if (!manual && !engine.settings.updates.on) return;
   try {
     const p = await checkPack({ repo: REPO, version: app.getVersion(), current: engine.builtin.wydanie ?? 0, fetchFn: engine.fetchFn }).catch((e) => { if (e.status !== 404) throw e; });
-    if (p) engine.applyPack(p);
+    if (p) { engine.applyPack(p); setLang(); send('lang'); }
     const n = await checkRelease({ repo: REPO, version: app.getVersion(), platform: process.platform, fetchFn: engine.fetchFn }).catch((e) => { if (e.status === 404) return null; throw e; });
     upd.at = Date.now(); upd.error = '';
     if (n && n.version !== upd.next?.version) {
       upd.next = n; upd.ready = '';
-      if (!manual) systemNote({ title: `Nowa wersja Czujki: ${n.version}`, body: 'Kliknij, żeby ją zainstalować.', silent: true, onClick: () => showMain('ustawienia'), onFail: () => {} });
+      if (!manual) systemNote({ title: T('Nowa wersja Czujki: {v}', { v: n.version }), body: T('Kliknij, żeby ją zainstalować.'), silent: true, onClick: () => showMain('ustawienia'), onFail: () => {} });
     } else if (!n) upd.next = null;
   } catch (e) { upd.error = explain(e); if (manual) throw e; } finally { onChanged(); }
 }
@@ -292,17 +295,23 @@ async function selfTest(file) {
     fs.writeFileSync(file + '.popup.png', (await popup.webContents.capturePage()).toPNG()); popup.close();
     await wait(Number(process.env.CZUJKA_SAMOTEST_S ?? 120));
     out.okno = await win.webContents.executeJavaScript('document.querySelector("h1")?.textContent ?? ""');
-    fs.writeFileSync(file + '.okno.png', (await win.webContents.capturePage()).toPNG());
-    const r = engine.report(); Object.assign(out, { autostart: autostartState(), ofert: r.ofert, dzialajace: r.zrodla.filter((z) => z.ostatnioOk).length, zrodla: r.zrodla.map((z) => `${z.id}: ${z.ostatnioOk ? 'ok ' + z.pozycji : z.blad || 'nie sprawdzono'}`), zapis: r.zapis });
+    const js = (c) => win.webContents.executeJavaScript(c), shot = async (n) => { await wait(1); fs.writeFileSync(`${file}.${n}.png`, (await win.webContents.capturePage()).toPNG()); };
+    engine.update({ welcomed: true }); await wait(1); await js('(document.querySelector(".wpis:has(.sprz) .tyt") ?? document.querySelector(".tyt"))?.click()'); await shot('okno');
+    out.skala = await js('devicePixelRatio'); out.czcionka = await js('getComputedStyle(document.body).fontFamily.split(",").slice(0, 3).join() + " " + getComputedStyle(document.body).fontSize');
+    for (const [l, p] of [['de', 'oferty'], ['uk', 'ustawienia'], ['fr', 'strony']]) { handlers.update({ lang: l }); await wait(1); win.webContents.send('go', p); await shot(l); }
+    handlers.update({ lang: 'auto' });
+    const r = engine.report(); Object.assign(out, { autostart: autostartState(), ofert: r.ofert, dzialajace: r.zrodla.filter((z) => z.ostatnioOk).length, jezyk: T.lang, sprzet: engine.state.offers.filter((o) => o.gear?.length).length, pelneOpisy: r.zrodla.map((z) => `${z.id}: ${z.pelneOpisy}`), zrodla: r.zrodla.map((z) => `${z.id}: ${z.ostatnioOk ? 'ok ' + z.pozycji : z.blad || 'nie sprawdzono'}`), zapis: r.zapis });
   } catch (e) { out.wyjatek = String(e?.stack ?? e); }
   fs.writeFileSync(file, JSON.stringify(out, null, 1)); quitting = true; app.exit(out.wyjatek || !out.popup || !out.okno ? 1 : 0);
 }
 
-const MAC_MENU = [
-  { label: 'Czujka', submenu: [{ role: 'about', label: 'Czujka – informacje' }, { type: 'separator' }, { role: 'hide', label: 'Ukryj Czujkę' }, { role: 'hideOthers', label: 'Ukryj pozostałe' }, { role: 'unhide', label: 'Pokaż wszystkie' }, { type: 'separator' }, { role: 'quit', label: 'Zakończ Czujkę' }] },
-  { label: 'Edycja', submenu: [{ role: 'undo', label: 'Cofnij' }, { role: 'redo', label: 'Ponów' }, { type: 'separator' }, { role: 'cut', label: 'Wytnij' }, { role: 'copy', label: 'Kopiuj' }, { role: 'paste', label: 'Wklej' }, { role: 'selectAll', label: 'Zaznacz wszystko' }] },
-  { label: 'Okno', submenu: [{ role: 'close', label: 'Zamknij okno' }, { role: 'minimize', label: 'Minimalizuj' }] },
+const macMenu = () => [
+  { label: 'Czujka', submenu: [{ role: 'about', label: T('Czujka – informacje') }, { type: 'separator' }, { role: 'hide', label: T('Ukryj Czujkę') }, { role: 'hideOthers', label: T('Ukryj pozostałe') }, { role: 'unhide', label: T('Pokaż wszystkie') }, { type: 'separator' }, { role: 'quit', label: T('Zakończ Czujkę') }] },
+  { label: T('Edycja'), submenu: [{ role: 'undo', label: T('Cofnij') }, { role: 'redo', label: T('Ponów') }, { type: 'separator' }, { role: 'cut', label: T('Wytnij') }, { role: 'copy', label: T('Kopiuj') }, { role: 'paste', label: T('Wklej') }, { role: 'selectAll', label: T('Zaznacz wszystko') }] },
+  { label: T('Okno'), submenu: [{ role: 'close', label: T('Zamknij okno') }, { role: 'minimize', label: T('Minimalizuj') }] },
 ];
+
+const appMenu = () => Menu.setApplicationMenu(MAC ? Menu.buildFromTemplate(macMenu()) : null);
 
 /* ---------- rozruch ---------- */
 app.on('second-instance', (_e, argv) => { if (argv.includes('--zamknij')) { quitting = true; app.quit(); } else showMain(); });
@@ -312,18 +321,18 @@ app.on('before-quit', () => { quitting = true; engine?.stop(); });
 
 app.whenReady().then(() => {
   session.defaultSession.setPermissionRequestHandler((_w, _p, cb) => cb(false));
-  if (MAC) Menu.setApplicationMenu(Menu.buildFromTemplate(MAC_MENU)); else Menu.setApplicationMenu(null);
   loadKey();
   // Osobna sesja bez ciasteczek: Czujka nigdy nie działa na Twoich zalogowanych kontach.
   const quiet = session.fromPartition('czytnik', { cache: false });
   quiet.setPermissionRequestHandler((_w, _p, cb) => cb(false));
   quiet.on('will-download', (e) => e.preventDefault());
   const fetchFn = (u, o) => quiet.fetch(u, { ...o, bypassCustomProtocolHandlers: true });
-  engine = new Engine({ dir: app.getPath('userData'), fetchFn, renderFn: renderPage, version: app.getVersion(), isOnline: () => net.isOnline(), getKey: () => key, builtin: { wydanie: data('aktualizacje.json').wydanie, sources: data('zrodla.json'), platforms: data('platformy.json'), warnings: data('ostrzezenia.json'), discovery: data('odkrywanie.json') } });
+  engine = new Engine({ dir: app.getPath('userData'), fetchFn, renderFn: renderPage, version: app.getVersion(), T: () => T, isOnline: () => net.isOnline(), getKey: () => key, builtin: { wydanie: data('aktualizacje.json').wydanie, sources: data('zrodla.json'), platforms: data('platformy.json'), warnings: data('ostrzezenia.json'), discovery: data('odkrywanie.json') } });
   engine.on('changed', onChanged);
   engine.on('notify', notifyOffers);
   engine.on('found', notifyFound);
   engine.on('log', (e) => console.error(e));
+  setLang(); appMenu();
   nativeTheme.themeSource = engine.settings.look.mode;
   tray = new Tray(trayIcon());
   if (!MAC) tray.on('click', () => showMain());
@@ -333,6 +342,6 @@ app.whenReady().then(() => {
   engine.start();
   setTimeout(checkUpdates, 60e3); setInterval(checkUpdates, 6 * 3600e3);
   for (const ev of ['resume', 'unlock-screen']) powerMonitor.on(ev, () => setTimeout(() => engine.wake(), 5000));
-  if (process.env.CZUJKA_TEST) globalThis.czujka = { upd, engine, showPopup, showToast, notifyOffers, sample, windows: () => ({ win, popup, toast }) };
+  if (process.env.CZUJKA_TEST) globalThis.czujka = { lang: () => { setLang(); send('lang'); }, upd, engine, showPopup, showToast, notifyOffers, sample, windows: () => ({ win, popup, toast }) };
   if (process.env.CZUJKA_SAMOTEST) selfTest(process.env.CZUJKA_SAMOTEST);
-}).catch((e) => { dialog.showErrorBox('Czujka nie mogła się uruchomić', String(e?.stack ?? e)); app.exit(1); });
+}).catch((e) => { dialog.showErrorBox('Czujka', String(e?.stack ?? e)); app.exit(1); });
