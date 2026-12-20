@@ -7,6 +7,7 @@ permissions:
   contents: read
 concurrency:
   group: wydanie
+  cancel-in-progress: true
 jobs:
   testy:
     runs-on: ubuntu-latest
@@ -45,6 +46,7 @@ jobs:
   windows-proba:
     needs: windows-paczka
     runs-on: windows-latest
+    timeout-minutes: 12
     steps:
       - uses: actions/download-artifact@v8
         with: { name: windows }
@@ -52,7 +54,8 @@ jobs:
         shell: pwsh
         run: |
           $ErrorActionPreference = 'Stop'
-          Start-Process .\Czujka-Windows.exe -ArgumentList '/S' -Wait
+          # Bez -Wait: instalator uruchamia Czujkę, a ona działa dalej w tle.
+          $i = Start-Process .\Czujka-Windows.exe -ArgumentList '/S' -PassThru; if (!$i.WaitForExit(180000)) { throw 'Instalacja trwa za długo' }
           $exe = "$env:LOCALAPPDATA\Programs\Czujka\Czujka.exe"
           if (!(Test-Path $exe)) { throw 'Brak aplikacji po instalacji' }
           if (!(Test-Path "$env:APPDATA\Microsoft\Windows\Start Menu\Programs\Czujka.lnk")) { throw 'Brak skrótu' }
@@ -64,7 +67,6 @@ jobs:
           $env:CZUJKA_DIR = "$PWD\profil"; $env:CZUJKA_SAMOTEST = "$PWD\wynik\windows.json"
           $p = Start-Process $exe -PassThru; if (!$p.WaitForExit(240000)) { $p.Kill(); throw 'Próba trwała za długo' }
           Get-Content wynik\windows.json -Encoding utf8
-          Write-Output ("::notice title=Windows::" + ((Get-Content wynik\windows.json -Encoding utf8) -join ''))
           if ($p.ExitCode -ne 0) { throw "Próba nieudana, kod $($p.ExitCode)" }
           Remove-Item Env:CZUJKA_DIR, Env:CZUJKA_SAMOTEST
           Start-Process "$env:LOCALAPPDATA\Programs\Czujka\Odinstaluj.exe" -ArgumentList '/S' -Wait; Start-Sleep 8
@@ -77,6 +79,7 @@ jobs:
     needs: testy
     if: needs.testy.outputs.nowa == 'tak'
     runs-on: macos-latest
+    timeout-minutes: 40
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
@@ -89,7 +92,7 @@ jobs:
           codesign --verify --deep --strict proba/Czujka.app
           export CZUJKA_DIR="$PWD/profil" CZUJKA_SAMOTEST="$PWD/wynik/mac.json"
           ( proba/Czujka.app/Contents/MacOS/Czujka & P=$!; ( sleep 240; kill $P 2>/dev/null ) & wait $P ); K=$?
-          cat wynik/mac.json; echo "::notice title=Mac::$(tr -d '\n' < wynik/mac.json)"; exit $K
+          cat wynik/mac.json; exit $K
       - uses: actions/upload-artifact@v7
         if: always()
         with: { name: wynik-mac, path: wynik/ }
@@ -107,9 +110,13 @@ jobs:
         with: { name: windows, path: pliki }
       - uses: actions/download-artifact@v8
         with: { name: mac, path: pliki }
+      - uses: actions/download-artifact@v8
+        with: { pattern: wynik-*, path: proby, merge-multiple: true }
       - env:
           GH_TOKEN: ${{ github.token }}
           V: ${{ needs.testy.outputs.wersja }}
         run: |
           awk -v v="## $V" '$0==v{f=1;next} /^## /{f=0} f' ZMIANY.md > opis.md
+          # Wyniki prób trafiają do niewidocznego komentarza w opisie wydania.
+          { echo; echo '<!-- wyniki prób'; cat proby/windows.json; echo; cat proby/mac.json; echo; echo '-->'; } >> opis.md
           gh release create "v$V" pliki/Czujka-Windows.exe pliki/Czujka-Mac.zip --title "Czujka $V" --notes-file opis.md --target "$GITHUB_SHA"

@@ -21,7 +21,7 @@ export async function checkRelease({ repo, version, platform, fetchFn }) {
   const base = `https://github.com/${repo}/releases/download/`;
   // Plik musi pochodzić z tego samego repozytorium i mieć sumę kontrolną.
   if (!a || !a.browser_download_url?.toLowerCase().startsWith(base.toLowerCase())) return null;
-  return { version: String(d.tag_name).replace(/^v/i, ''), notes: String(d.body ?? '').slice(0, 2000), url: a.browser_download_url, size: a.size, sha256: /^sha256:([0-9a-f]{64})$/i.exec(a.digest ?? '')?.[1]?.toLowerCase() ?? null };
+  return { version: String(d.tag_name).replace(/^v/i, ''), notes: String(d.body ?? '').split('<!--')[0].replace(/\r/g, '').trim().slice(0, 2000), url: a.browser_download_url, size: a.size, sha256: /^sha256:([0-9a-f]{64})$/i.exec(a.digest ?? '')?.[1]?.toLowerCase() ?? null };
 }
 
 export async function download(rel, { fetchFn, onProgress = () => {}, sink }) {
