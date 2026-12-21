@@ -5,7 +5,7 @@ import path from 'node:path';
 import { JsonFile } from './store.js';
 import { getText, explain, isOffline } from './fetch.js';
 import { parseSource } from './parse.js';
-import { scoreOffer, findPay, levelOf, learnFrom, DEFAULT_PROFILE, CATEGORIES } from './score.js';
+import { scoreOffer, findPay, levelOf, learnFrom, DEFAULT_PROFILE, SUGGESTED, CATEGORIES } from './score.js';
 import { canonUrl, fold, hash, siteOf } from './text.js';
 import { Ai } from './ai.js';
 import { Discoverer } from './discover.js';
@@ -16,6 +16,8 @@ import { makeT, LANGS } from '../ui/i18n.js';
 import { newTopic, pushPhone, validTopic } from './phone.js';
 
 const MIN = 60e3, HOUR = 60 * MIN, DAY = 24 * HOUR;
+// Skrót dawnej, wpisanej na sztywno listy słów (wersje do 1.3.0).
+const OLD_BOOST = 'a408c48530677157';
 export const DEFAULTS = {
   welcomed: false, paused: false, minScore: 58, notify: 'system', sound: true, autostart: true,
   quiet: { on: false, from: '22:30', to: '07:30' },
@@ -43,6 +45,9 @@ export class Engine extends EventEmitter {
     this.catalogF = new JsonFile(path.join(dir, 'strony.json'), { sources: [], platforms: [] });
     const s = this.settings;
     for (const k of ['quiet', 'phone', 'ai', 'discover', 'categories', 'profile', 'gear', 'updates', 'look']) s[k] = { ...structuredClone(DEFAULTS[k]), ...s[k] };
+    // Do wersji 1.3.0 Czujka wpisywała gotowy opis i słowa jednej osoby. Niezmienione czyścimy, żeby każdy wpisał własne.
+    if (s.profile.about?.startsWith('Osoba z Polski, polski ojczysty, angielski C1.')) { s.profile.about = ''; this.settingsF.save(false); }
+    if (hash(String(s.profile.boost)) === OLD_BOOST) { s.profile.boost = []; this.settingsF.save(false); }
     if (!validTopic(s.phone.topic)) { s.phone.topic = newTopic(); this.settingsF.save(false); }
     this.ai = new Ai({ getKey: () => (s.ai.on ? getKey() : ''), usage: this.state.ai, limit: () => this.settings.ai.daily, lang: () => LANGS[this.T().lang], fetchFn, onUse: () => this.stateF.save() });
     // Po aktualizacji aplikacji oceniamy zapisane oferty nowymi regułami i czytamy listy od nowa, żeby uzupełnić opisy.
@@ -450,7 +455,7 @@ export class Engine extends EventEmitter {
     const on = src.filter((s) => s.on);
     return {
       offers: this.visible(), sources: src, platforms: this.platforms(), found: this.state.found.filter((f) => f.status === 'new'),
-      settings: this.settings, categories: CATEGORIES, gearNames: GEAR,
+      settings: this.settings, categories: CATEGORIES, gearNames: GEAR, suggest: SUGGESTED,
       status: { paused: this.settings.paused, offline: this.offline, watching: on.length, broken: on.filter((s) => s.fails >= 3).length, lastOk: Math.max(0, ...on.map((s) => s.lastOk)), busy: this.running.size > 0, now: src.filter((s) => s.busy).map((s) => s.name),
         round: this.round && { active: this.round.active, total: this.round.total, done: this.round.total - this.round.left.size, fresh: this.round.fresh, good: this.round.good, errors: this.round.errors, doneAt: this.round.doneAt },
         next: on.filter((s) => !s.busy && s.nextAt).reduce((a, s) => (!a || s.nextAt < a.at ? { at: s.nextAt, name: s.name } : a), null), discovering: !!this.discovering, discoveredAt: this.state.disc.doneAt ?? 0, discoverError: this.state.disc.error ?? '', phoneError: this.phoneError ?? '', held: this.held.length,

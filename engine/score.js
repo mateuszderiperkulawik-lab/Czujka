@@ -5,10 +5,30 @@ import { m } from '../ui/i18n.js';
 
 export const CATEGORIES = { surveys: 'Badania i ankiety', ai: 'Trenowanie AI', gigs: 'Zlecenia', testing: 'Testowanie' };
 
-export const DEFAULT_PROFILE = {
-  about: 'Osoba z Polski, polski ojczysty, angielski C1. Interesują ją: testowanie gier i aplikacji, szukanie błędów, analiza tekstu, ocena danych dla AI, korekta tekstów, MS Office, pomaganie ludziom. Szuka szybkich, dorywczych zadań zdalnych, nie stałego etatu.',
-  boost: ['testowanie gier', 'game test*', 'playtest*', 'beta test*', 'tester*', 'usability', 'bug*', 'QA', 'korekt*', 'proofread*', 'redakcj*', 'analiz* tekst*', 'text analysis', 'annotat*', 'labeling', 'labelling', 'evaluat*', 'rater*', 'data entry', 'wprowadzanie danych', 'przepis*', 'excel', 'word', 'powerpoint', 'ms office', 'tłumacz*', 'translat*', 'transkryp*', 'transcri*', 'virtual assistant', 'wirtualna asyst*', 'ankiet*', 'survey*', 'badani*', 'paid study', 'research study', 'participants', 'feedback', 'AI train*', 'prompt*', 'tajemniczy klient', 'mystery shopp*', 'copyedit*', 'copy editor', 'players needed', 'gameplay', 'gamer*'],
-  block: [],
+// Każdy zaczyna od pustego opisu i sam wybiera, czego szuka.
+export const DEFAULT_PROFILE = { about: '', boost: [], block: [] };
+// Propozycje do kliknięcia w Ustawieniach. Słowa są po polsku i po angielsku, bo w tych językach są ogłoszenia.
+export const SUGGESTED = {
+  boost: {
+    games: ['testowanie gier', 'tester* gier', 'game test*', 'playtest*', 'players needed', 'gameplay', 'gamer*'],
+    apps: ['tester*', 'testowanie aplikacji', 'beta test*', 'usability', 'bug*', 'QA'],
+    studies: ['ankiet*', 'survey*', 'badani*', 'paid study', 'research study', 'participants', 'feedback'],
+    ai: ['AI train*', 'evaluat*', 'rater*', 'prompt*', 'annotat*', 'labeling', 'labelling'],
+    texts: ['korekt*', 'proofread*', 'redakcj*', 'copyedit*', 'copy editor', 'analiz* tekst*', 'text analysis'],
+    translate: ['tłumacz*', 'translat*', 'lokalizacj*', 'localization'],
+    transcribe: ['transkryp*', 'transcri*', 'przepis*'],
+    office: ['data entry', 'wprowadzanie danych', 'excel', 'word', 'powerpoint', 'ms office'],
+    voice: ['nagrani* głos*', 'voice record*', 'voice over', 'lektor*', 'speech data'],
+    assistant: ['virtual assistant', 'wirtualna asyst*', 'customer support', 'obsługa klienta'],
+    mystery: ['tajemniczy klient', 'mystery shopp*'],
+    moderation: ['moderacj*', 'content moderat*'],
+  },
+  block: {
+    crypto: ['krypto*', 'crypto*', 'bitcoin*', 'NFT'],
+    gambling: ['kasyn*', 'casino*', 'bukmacher*', 'betting', 'zakłady sportowe'],
+    selling: ['MLM', 'network marketing', 'marketing sieciowy', 'telemarketing', 'cold call*'],
+    adult: ['onlyfans', 'erotyczn*', 'webcam model*', 'adult content', 'treści dla dorosłych'],
+  },
 };
 
 const toRe = (w) => {

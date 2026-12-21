@@ -79,6 +79,12 @@ h3 { font-size: 1.0625rem; }
 .pole .op { color: var(--cichy); font-size: .9375rem; max-width: 66ch; grid-column: 1; }
 .pole .ster { grid-column: 2; grid-row: 1 / span 2; display: flex; gap: .5rem; align-items: center; }
 .pole.szer .ster { grid-column: 1; grid-row: auto; flex-wrap: wrap; }
+/* Propozycje do kliknięcia pod polami opisu i słów. */
+.propozycje { flex: 1 1 100%; min-width: 0; display: flex; flex-wrap: wrap; align-items: center; gap: .375rem; margin-top: .25rem; }
+.propozycje .et-p { color: var(--cichy); font-size: .875rem; margin-right: .25rem; }
+.propozycje button { min-height: 1.875rem; max-width: 100%; white-space: normal; padding: .1875rem .75rem; border-radius: 1rem; font-size: .9375rem; font-weight: 500; text-align: left; }
+.propozycje button[aria-pressed=true] { background: var(--fiolet-tlo); border-color: var(--fiolet); color: var(--fiolet); font-weight: 600; }
+.propozycje button[aria-pressed=true]::before { content: '✓'; margin-right: .375rem; }
 .pole.szer .ster input[type=text], .pole.szer .ster input[type=password] { flex: 1 1 16.25rem; }
 input[type=range] { accent-color: var(--fiolet); width: 10.625rem; }
 .tel { display: grid; grid-template-columns: 9.25rem 1fr; gap: 1.25rem; align-items: start; padding: .875rem 0; }

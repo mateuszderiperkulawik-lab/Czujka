@@ -3,7 +3,9 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs'; import os from 'node:os'; import path from 'node:path';
 import { Engine } from '../engine/engine.js';
 import { parseSource } from '../engine/parse.js';
-import { scoreOffer, findPay, DEFAULT_PROFILE } from '../engine/score.js';
+import { scoreOffer, findPay, DEFAULT_PROFILE, SUGGESTED } from '../engine/score.js';
+// Ktoś, kto kliknął wszystkie propozycje słów.
+const PROF = { about: '', boost: Object.values(SUGGESTED.boost).flat(), block: [] };
 import { boardFrom, detectSource, isPublicHost } from '../engine/detect.js';
 import { listed, mentions } from '../engine/discover.js';
 
@@ -51,7 +53,7 @@ test('RSS i Atom, także z podwójnie zakodowanym HTML', () => {
   assert.equal(parseSource('<rss><channel><item><title>x</title><link>javascript:alert(1)</link></item></channel></rss>', s).length, 0);
 });
 
-const sc = (title, src = 'freelancer-proofreading-annotation', x = {}) => scoreOffer({ title, text: '', tags: '', location: '', pay: '', date: now, ...x }, SRC[src], { warnings: WARN, now });
+const sc = (title, src = 'freelancer-proofreading-annotation', x = {}) => scoreOffer({ title, text: '', tags: '', location: '', pay: '', date: now, ...x }, SRC[src], { warnings: WARN, now, profile: PROF });
 test('ocena: dobre oferty przechodzą próg, złe nie', () => {
   const good = [['Paid Online User Research Survey Polish Native Speakers', 'lever-lionbridge-poland', { location: 'Polska', pay: '27 $ jednorazowo' }], ['Korekta językowa polskiej książki dla dzieci (ok. 35 tys. znaków)', 'useme-copywriting', { pay: '300,00 PLN' }], ['40 minute - Android Playtest Opportunity', 'userinterviews-studies', { pay: '$15' }], ['Game Tester needed for indie game', 'freelancer-testing', { pay: '20–50 $' }], ['Bilingual Polish Generalist Expert — AI Safety', 'aitrainer-work-polish', { pay: '$40-44' }], ['Wprowadzanie danych do Excela', 'useme-prace-biurowe', { pay: '250,00 PLN' }], ['Polish LQA Tester - Freelance Remote', 'workable-side-lqa', { location: 'Polska' }]];
   const bad = [['Remote Audio Tasks – German Language', 'lever-lionbridge-poland', { location: 'Polska' }], ['Native-level Malay listener — pronunciation check', undefined, {}], ['Senior Backend Engineer', 'ashby-terac', { location: 'United States', tags: 'Full time' }], ['Surgeon - AI trainer', 'ashby-10xteam', {}], ['Data entry clerk (US only)', 'freelancer-office', {}], ['[FOR HIRE] I will do data entry', undefined, {}], ['Tester - opłata rejestracyjna 50 zł, napisz na Telegram', 'olx-tester-zdalna', {}], ['Napisanie pracy magisterskiej z korektą', 'useme-copywriting', { pay: '1500 PLN' }]];
@@ -209,8 +211,8 @@ test('aktualizacje: wersje, pochodzenie pliku, suma kontrolna, sprawdzanie listy
   const got = []; await download(r, { fetchFn: f(rel()), sink: async (b) => got.push(b) }); assert.equal(Buffer.concat(got).toString(), 'instalator');
   await assert.rejects(download({ ...r, sha256: 'a'.repeat(64) }, { fetchFn: f(rel()), sink: async () => {} }), /uszkodzony/); await assert.rejects(download({ ...r, sha256: null }, { fetchFn: f(rel()), sink: async () => {} }), /sumy/);
   const pack = JSON.parse(fs.readFileSync(new URL('../dane/pakiet.json', import.meta.url)));
-  const p = cleanPack({ ...pack, wydanie: 7 }, '1.3.0'); assert.equal(p.sources.length, pack.sources.length); assert.equal(p.platforms.length, pack.platforms.length); assert.equal(p.discovery.length, pack.discovery.length);
-  assert.equal(cleanPack({ ...pack, minWersja: '9.0.0' }, '1.3.0'), null); assert.throws(() => cleanPack({ ...pack, sources: [{ id: 'x1', url: 'http://localhost/', category: 'ai', type: 'json' }] }, '1.3.0'), /niepełna/);
+  const p = cleanPack({ ...pack, wydanie: 7 }, '0.4.0'); assert.equal(p.sources.length, pack.sources.length); assert.equal(p.platforms.length, pack.platforms.length); assert.equal(p.discovery.length, pack.discovery.length);
+  assert.equal(cleanPack({ ...pack, minWersja: '9.0.0' }, '0.4.0'), null); assert.throws(() => cleanPack({ ...pack, sources: [{ id: 'x1', url: 'http://localhost/', category: 'ai', type: 'json' }] }, '0.4.0'), /niepełna/);
   const dir = tmp(); const e = new Engine({ dir, fetchFn: async () => res([]), builtin: { wydanie: 1, sources: [mini()], platforms: [], warnings: [], discovery: [] } }); e.settings.paused = true; e.applyPack(p); assert.ok(e.sources().length > 5); e.stop();
   const e2 = new Engine({ dir, fetchFn: async () => res([]), builtin: { wydanie: 1, sources: [mini()], platforms: [], warnings: [], discovery: [] } }); assert.equal(e2.builtin.wydanie, 7);
   const e3 = new Engine({ dir, fetchFn: async () => res([]), builtin: { wydanie: 9, sources: [mini()], platforms: [], warnings: [], discovery: [] } }); assert.equal(e3.sources().length, 1);
@@ -235,7 +237,7 @@ test('pełny opis: wymagania z treści oferty trafiają do powiadomienia i na li
   assert.match(detailText('<nav>webcam</nav><main><p>Opis</p><ul><li>You need a microphone</li></ul>' + 'x '.repeat(60) + '</main>', { type: 'html' }), /Opis[\s\S]*microphone/); assert.ok(!/webcam/.test(detailText('<nav>webcam</nav><main>' + 'abc '.repeat(60) + '</main>', { type: 'html' })));
   let list = [], asked = 0, fail = 0;
   const fetchFn = async (u) => { if (!String(u).startsWith('https://api.')) return res(list); asked++; if (fail) return new Response('', { status: fail }); return res({ content: '&lt;p&gt;' + long + '&lt;/p&gt;', lists: [{ text: 'Requirements', content: '<li>Webcam and microphone</li>' }] }); };
-  const e = new Engine({ dir: tmp(), fetchFn, gapMs: 0, builtin: { sources: [src], platforms: [], warnings: [], discovery: [] } }), notes = []; e.on('notify', (n) => notes.push(n));
+  const e = new Engine({ dir: tmp(), fetchFn, gapMs: 0, builtin: { sources: [src], platforms: [], warnings: [], discovery: [] } }), notes = []; e.settings.profile = PROF; e.on('notify', (n) => notes.push(n));
   const item = (id, title) => ({ id, title, url: `https://x.example.com/jobs/${id}`, description: '', date: new Date().toISOString() });
   list = [item(1, 'Game tester remote')]; await e.poll(src); assert.equal(e.state.offers[0].full, undefined); await e.fillOne(); assert.equal(e.state.offers[0].gear.map((g) => g.id).sort().join(), 'camera,mic'); assert.ok(e.state.offers[0].full && e.state.offers[0].text.length <= 1200);
   list = [item(2, 'Game tester needed'), ...list]; await e.poll(src); assert.equal(notes.length, 1); assert.match(e.lines(notes[0].offers[0]).join(), /kamerka/); assert.equal(asked, 2);
@@ -244,7 +246,7 @@ test('pełny opis: wymagania z treści oferty trafiają do powiadomienia i na li
   e.settings.gear = { set: true, mic: true }; e.rescore(); assert.ok(e.state.offers[0].gear.find((g) => g.id === 'camera').lack); assert.ok(!e.state.offers[0].gear.find((g) => g.id === 'mic').lack); e.stop();
 });
 test('pakiet z GitHuba: błędny przepis na opis odpada, reszta źródła zostaje', () => {
-  const pack = JSON.parse(fs.readFileSync(new URL('../dane/pakiet.json', import.meta.url))), one = (detail) => cleanPack({ ...pack, sources: pack.sources.map((s, i) => (i ? s : { ...s, detail })) }, '1.3.0').sources[0];
+  const pack = JSON.parse(fs.readFileSync(new URL('../dane/pakiet.json', import.meta.url))), one = (detail) => cleanPack({ ...pack, sources: pack.sources.map((s, i) => (i ? s : { ...s, detail })) }, '0.4.0').sources[0];
   assert.equal(one({ type: 'json', url: 'http://localhost/$1', path: ['a'] }).detail, undefined); assert.equal(one({ type: 'json', match: '(', path: ['a'] }).detail, undefined); assert.ok(one({ type: 'html', select: 'main' }).detail);
 });
 test('sprzęt: prawdziwe zwroty z serwisów i przeczenia', () => {
@@ -269,4 +271,17 @@ test('wymagania ze strony: User Interviews, Lever, Himalayas, aitrainer.work', (
   assert.match(detailText(page, d.d), /headphones/); assert.ok(!/XLR/.test(detailText(page, d.d)));
   assert.equal(detailFor({ url: 'https://work.mercor.com/explore?listingId=list_AAA-b&referralCode=x' }, SRC['aitrainer-work-gigs']).url, 'https://work.mercor.com/jobs/list_AAA-b'); assert.equal(detailFor({ url: 'https://terac.com/opportunities/ZfaK_yT?ref=ai' }, SRC['aitrainer-work-gigs']).url, 'https://terac.com/opportunities/ZfaK_yT');
   assert.equal(detailFor({ url: 'https://apply.workable.com/j/92D414E410' }, SRC['workable-side-lqa']).url, 'https://apply.workable.com/api/v2/accounts/sideinc/jobs/92D414E410');
+});
+test('opis i słowa: puste na start, propozycje obejmują dawną listę, stare wzory znikają', async () => {
+  const OLD = ['testowanie gier', 'game test*', 'playtest*', 'beta test*', 'tester*', 'usability', 'bug*', 'QA', 'korekt*', 'proofread*', 'redakcj*', 'analiz* tekst*', 'text analysis', 'annotat*', 'labeling', 'labelling', 'evaluat*', 'rater*', 'data entry', 'wprowadzanie danych', 'przepis*', 'excel', 'word', 'powerpoint', 'ms office', 'tłumacz*', 'translat*', 'transkryp*', 'transcri*', 'virtual assistant', 'wirtualna asyst*', 'ankiet*', 'survey*', 'badani*', 'paid study', 'research study', 'participants', 'feedback', 'AI train*', 'prompt*', 'tajemniczy klient', 'mystery shopp*', 'copyedit*', 'copy editor', 'players needed', 'gameplay', 'gamer*'];
+  assert.deepEqual(DEFAULT_PROFILE, { about: '', boost: [], block: [] });
+  for (const w of OLD) assert.ok(PROF.boost.includes(w), w);
+  const flat = Object.values(SUGGESTED.block).flat(); assert.equal(new Set(flat).size, flat.length);
+  const plain = scoreOffer({ title: 'Game tester needed', text: '', tags: '' }, SRC['freelancer-testing'], { warnings: [] }), mine = scoreOffer({ title: 'Game tester needed', text: '', tags: '' }, SRC['freelancer-testing'], { warnings: [], profile: PROF });
+  assert.ok(mine.score > plain.score && !plain.why.length);
+  const dir = tmp(); fs.writeFileSync(path.join(dir, 'ustawienia.json'), JSON.stringify({ profile: { about: 'Osoba z Polski, polski ojczysty, angielski C1. Interesują ją…', boost: OLD, block: ['kasyno'] } }));
+  const e = new Engine({ dir, fetchFn: async () => res([]), builtin: { sources: [mini()], platforms: [], warnings: [], discovery: [] } });
+  assert.deepEqual(e.settings.profile, { about: '', boost: [], block: ['kasyno'] }); e.stop();
+  const own = tmp(); fs.writeFileSync(path.join(own, 'ustawienia.json'), JSON.stringify({ profile: { about: 'Lubię gry.', boost: [...OLD, 'figma'] } }));
+  const e2 = new Engine({ dir: own, fetchFn: async () => res([]), builtin: { sources: [mini()], platforms: [], warnings: [], discovery: [] } }); assert.equal(e2.settings.profile.boost.length, OLD.length + 1); assert.equal(e2.settings.profile.about, 'Lubię gry.'); e2.stop();
 });

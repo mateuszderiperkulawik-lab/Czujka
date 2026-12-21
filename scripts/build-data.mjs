@@ -67,6 +67,6 @@ fs.mkdirSync(new URL('../dane/', import.meta.url), { recursive: true });
 const texts = new Set([...g('zrodla.json').flatMap((x) => [x.name, x.note]), ...g('platformy.json').flatMap((p) => [p.summary, p.payNote, p.payout, p.minPayout, p.notify, p.rulesNote, p.risk]), ...g('ostrzezenia.json').map((w) => w.reason)].filter(Boolean));
 const I = new URL('../i18n/', import.meta.url), tr = {};
 for (const f of fs.existsSync(I) ? fs.readdirSync(I).filter((x) => /^[a-z]{2}\.json$/.test(x)).sort() : []) tr[f.slice(0, 2)] = Object.fromEntries(Object.entries(JSON.parse(fs.readFileSync(new URL(f, I), 'utf8'))).filter(([k]) => texts.has(k)));
-fs.writeFileSync(new URL('../dane/pakiet.json', import.meta.url), JSON.stringify({ wydanie: A.wydanie, minWersja: '1.3.0', sources: g('zrodla.json'), platforms: g('platformy.json'), warnings: g('ostrzezenia.json'), discovery: g('odkrywanie.json'), tr }, null, 1));
+fs.writeFileSync(new URL('../dane/pakiet.json', import.meta.url), JSON.stringify({ wydanie: A.wydanie, minWersja: '0.4.0', sources: g('zrodla.json'), platforms: g('platformy.json'), warnings: g('ostrzezenia.json'), discovery: g('odkrywanie.json'), tr }, null, 1));
 // Mały plik z samym numerem: aplikacja pobiera cały pakiet dopiero, gdy numer wzrośnie.
 fs.writeFileSync(new URL('../dane/wydanie.json', import.meta.url), JSON.stringify({ wydanie: A.wydanie }) + '\n');

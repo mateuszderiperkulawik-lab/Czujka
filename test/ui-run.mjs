@@ -35,6 +35,15 @@ await go('strony', 'Polecane'); await js(`document.querySelector('.poz-l .link')
 await go('strony', 'Pilnowane'); await shot(win, '4-pilnowane'); await go('strony', 'Nowo'); await shot(win, '5-znalezione');
 await js(`[...document.querySelectorAll('button')].find(b=>b.textContent.includes('Dodaj wiele naraz')).click()`); await shot(win, '6-dialog'); await js(`document.querySelector('dialog').close()`);
 await go('ustawienia'); await shot(win, '7-ustawienia'); await js(`document.querySelector('#main').scrollTop=640`); await shot(win, '8-ustawienia'); await js(`document.querySelector('.sprzet').scrollIntoView({block:'center'})`); await shot(win, '8b-sprzet'); await js(`document.querySelector('#main').scrollTop=9999`); await shot(win, '9-ustawienia');
+// Propozycje: klik dodaje słowa i zdanie, drugi klik je usuwa, a zmiana od razu się zapisuje.
+await go('oferty'); await js(`document.querySelector('#main').scrollTop=0`); await shot(win, '1b-czego-szukasz');
+await js(`[...document.querySelectorAll('.start button.main')].find(b=>b.textContent.includes('Ustawieniach'))?.click()`); await wait(700); await shot(win, '7b-czego-szukasz');
+const chip = async (t) => { await js(`[...document.querySelectorAll('.propozycje button')].find(b=>b.textContent.includes(${JSON.stringify(t)})).click()`); await wait(700); };
+await chip('Testowanie gier'); if (!e.settings.profile.boost.includes('game test*')) errs.push('propozycja nie dodała słów');
+await chip('Testowanie gier'); if (e.settings.profile.boost.length) errs.push('propozycja nie usunęła słów');
+await chip('Mam kamerkę'); if (e.settings.profile.about !== 'Mam kamerkę i mikrofon.') errs.push('zdanie: ' + e.settings.profile.about);
+await chip('Testowanie gier'); await chip('Badania i ankiety'); await chip('Kryptowaluty'); await js(`document.querySelector('#czego-szukasz').scrollIntoView()`); await shot(win, '7c-czego-szukasz');
+if (!e.settings.profile.block.includes('bitcoin*')) errs.push('blokada nie dodana');
 const good = e.state.offers.filter((o) => o.score > 70).slice(-3); showPopup([e.state.offers.at(-1), ...good]); await wait(900); await shot(windows().popup, '10-popup');
 await js(`document.querySelectorAll('.gora button')[1].click()`, windows().popup); await shot(windows().popup, '11-popup');
 showToast(good); await wait(900); await shot(windows().toast, '12-toast');

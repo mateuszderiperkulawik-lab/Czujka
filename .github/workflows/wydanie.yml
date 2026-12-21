@@ -136,4 +136,4 @@ jobs:
           awk -v v="## $V" '$0==v{f=1;next} /^## /{f=0} f' ZMIANY.md > opis.md
           # Wyniki prób trafiają do niewidocznego komentarza w opisie wydania.
           { echo; echo '<!-- wyniki prób'; cat proby/windows.json; echo; cat proby/mac.json; echo; echo '-->'; } >> opis.md
-          gh release create "v$V" pliki/Czujka-Windows.exe pliki/Czujka-Mac.zip --title "Czujka $V" --notes-file opis.md --target "$GITHUB_SHA"
+          gh release create "v$V" pliki/Czujka-Windows.exe pliki/Czujka-Mac.zip --title "Czujka $V" --notes-file opis.md --target "$GITHUB_SHA" --latest

@@ -86,7 +86,7 @@ function offersPage() {
   return [
     h('div', { class: 'naglowek' }, h('h1', {}, fresh() ? _.n(fresh(), '{n} nowa oferta|{n} nowe oferty|{n} nowych ofert') : _('Oferty')), fresh() ? h('button', { onclick: () => act('seenAll') }, _('Oznacz jako przejrzane')) : null),
     h('div', { class: 'pasek-stanu' }, h('span', { class: 'kropka', id: 'kropka-ofert' }), h('span', { id: 'stan-ofert' })),
-    updateBox(), !V.settings.welcomed && welcome(),
+    updateBox(), !V.settings.welcomed && welcome(), !V.settings.profile.boost.length && !V.settings.profile.about && askWhat(),
     h('div', { class: 'pasek' }, pressed(show, [['dopasowane', _('Dopasowane')], ['wszystkie', _('Wszystkie')], ['zapisane', _('Zapisane')]], (k) => { show = k; limit = 120; }), catSelect(),
       h('input', { type: 'search', id: 'szukaj', placeholder: _('Szukaj w ofertach'), value: q, oninput: (e) => { q = e.target.value; draw(true); } })),
     ...(all.length ? [...groups].flatMap(([d, l]) => [h('h2', { class: 'dzien' }, d), h('div', { class: 'wpisy' }, l.map(offerRow))]) : [empty()]),
@@ -123,6 +123,9 @@ function updateBox() {
   return h('section', { class: 'start nowa' }, h('div', { class: 'krok' }, h('h3', {}, _('Jest nowa wersja: {v}', { v: u.next.version })), !u.ready && h('button', { class: 'main', disabled: busy, onclick: () => act('installUpdate') }, busy ? _('Pobieram… {n}%', { n: Math.round(u.progress * 100) }) : V.app.mac ? _('Pobierz') : _('Zaktualizuj')),
     h('p', {}, u.ready ? _('Plik jest w Pobranych i właśnie się rozpakował. Zamknij Czujkę, przeciągnij nową do Aplikacji i wybierz „Zastąp”. Ustawienia i oferty zostaną.') : u.next.notes || _('Ustawienia i oferty zostaną.')), u.error && h('p', { class: 'warn' }, _(u.error))));
 }
+// Bez słów i opisu Czujka nie wie, czego szukasz, więc o tym mówi, zamiast po cichu oceniać gorzej.
+const askWhat = () => h('section', { class: 'start' }, h('div', { class: 'krok' }, h('h3', {}, _('Powiedz Czujce, czego szukasz')), h('button', { class: 'main', onclick: () => { go('ustawienia'); requestAnimationFrame(() => $('#czego-szukasz')?.scrollIntoView({ block: 'start' })); } }, _('Wybierz w Ustawieniach'))),
+  h('p', {}, _('Na razie Czujka ocenia oferty tylko po języku, kraju i stawce. Wybierz, czym chcesz się zajmować, a dopasowanie będzie trafniejsze.')));
 function welcome() {
   return h('section', { class: 'start' }, h('div', { class: 'krok' }, h('h3', {}, _('Trzy rzeczy na start')), langSelect()),
     h('div', { class: 'krok' }, h('b', {}, _('Sprawdź powiadomienia')), h('button', { onclick: () => act('testNote') }, _('Wyślij próbne')), h('p', {}, V.app.systemBroken ? _('System zablokował zwykłe powiadomienia, więc Czujka pokazuje własne okienko w rogu ekranu. Możesz tak zostawić.') : _('Jeśli system zapyta o zgodę na powiadomienia, wybierz „Pozwól”. Potem kliknij próbne powiadomienie.'))),
@@ -195,14 +198,28 @@ function foundList() {
 const field = (label, op, ctl, wide) => h('div', { class: 'pole' + (wide ? ' szer' : '') }, h('div', { class: 'et' }, label), op && h('p', { class: 'op' }, op), h('div', { class: 'ster' }, ctl));
 const sw = (label, checked, fn) => h('input', { type: 'checkbox', checked, ariaLabel: label, onchange: (e) => fn(e.target.checked) });
 const up = (p) => act('update', p);
+// Nazwy grup są tłumaczone, a słowa do wyszukiwania przychodzą z silnika (po polsku i po angielsku).
+const WORD_TIPS = () => [['games', _('Testowanie gier')], ['apps', _('Testowanie aplikacji i stron')], ['studies', _('Badania i ankiety')], ['ai', _('Trenowanie i ocena AI')], ['texts', _('Korekta i analiza tekstu')], ['translate', _('Tłumaczenia')], ['transcribe', _('Transkrypcja i przepisywanie')], ['office', _('Excel, Office i wprowadzanie danych')], ['voice', _('Nagrania głosu')], ['assistant', _('Wirtualna asystencja i obsługa klienta')], ['mystery', _('Tajemniczy klient')], ['moderation', _('Moderacja treści')]];
+const BLOCK_TIPS = () => [['crypto', _('Kryptowaluty')], ['gambling', _('Hazard i zakłady')], ['selling', _('MLM i sprzedaż telefoniczna')], ['adult', _('Treści dla dorosłych')]];
+const ABOUT_TIPS = () => [_('Mieszkam w Polsce i mówię po polsku.'), _('Znam angielski na poziomie B2.'), _('Znam angielski na poziomie C1.'), _('Lubię testować gry i aplikacje.'), _('Dobrze piszę i poprawiam teksty.'), _('Znam Excel i pakiet Office.'), _('Mam kamerkę i mikrofon.'), _('Chętnie biorę udział w płatnych badaniach i ankietach.'), _('Szukam krótkich zadań w wolnym czasie, nie etatu.')];
 function settingsPage() {
   const s = V.settings, a = V.app, words = (l) => l.join(', '), split = (t) => [...new Set(t.split(/[,\n]/).map((x) => x.trim()).filter(Boolean))].slice(0, 200);
   const mins = [['45', _('Dużo, także luźno pasujące')], ['58', _('Tylko pasujące')], ['72', _('Tylko bardzo dobrze pasujące')]];
   const cur = mins.reduce((x, y) => (Math.abs(y[0] - s.minScore) < Math.abs(x[0] - s.minScore) ? y : x))[0];
   const auto = { on: _('Włączone.'), off: _('Wyłączone.'), approve: _('System czeka na Twoją zgodę.'), dev: _('Działa po zainstalowaniu aplikacji.') }[a.autostart];
-  const D = draft ??= { about: _(s.profile.about), boost: words(s.profile.boost), block: words(s.profile.block), dirty: false };
+  const D = draft ??= { about: s.profile.about, boost: words(s.profile.boost), block: words(s.profile.block), dirty: false };
   const keep = (k) => (e) => { D[k] = e.target.value; D.dirty = true; };
-  const about = h('textarea', { rows: 3, value: D.about, oninput: keep('about') }), boost = h('textarea', { rows: 4, value: D.boost, oninput: keep('boost') }), block = h('textarea', { rows: 2, value: D.block, oninput: keep('block'), placeholder: _('np. krypto, kasyno') });
+  const about = h('textarea', { rows: 3, value: D.about, oninput: keep('about'), placeholder: _('Napisz kilka zdań o tym, co umiesz i czego szukasz.') }), boost = h('textarea', { rows: 3, value: D.boost, oninput: keep('boost'), placeholder: _('np. tester*, ankiet*, transkryp*') }), block = h('textarea', { rows: 2, value: D.block, oninput: keep('block'), placeholder: _('np. krypto, kasyno') });
+  const saveProfile = () => run(() => call('update', { profile: { about: about.value.trim(), boost: split(boost.value), block: split(block.value) } }).then(() => { draft = null; }), _('Zapisano. Oferty ocenione na nowo.'));
+  // Propozycje: zdanie dopisuje się do opisu, grupa słów do listy. Drugie kliknięcie je usuwa, a zmiana od razu się zapisuje.
+  const same = (a, b) => a.toLowerCase() === b.toLowerCase(), has = (box, w) => split(box.value).some((x) => same(x, w));
+  const tips = (items) => h('div', { class: 'propozycje', role: 'group', ariaLabel: _('Propozycje') }, h('span', { class: 'et-p' }, _('Dodaj jednym kliknięciem:')), items);
+  const chip = (on, label, fn, title) => h('button', { 'aria-pressed': String(on), title, onclick: fn }, label);
+  const wordTips = (box, kind, groups) => tips(groups.map(([id, label]) => {
+    const l = V.suggest[kind][id], on = l.every((w) => has(box, w));
+    return chip(on, label, () => { const cur = split(box.value); box.value = (on ? cur.filter((x) => !l.some((w) => same(w, x))) : [...cur, ...l.filter((w) => !has(box, w))]).join(', '); saveProfile(); }, l.join(', '));
+  }));
+  const aboutTips = tips(ABOUT_TIPS().map((t) => { const on = about.value.includes(t); return chip(on, t, () => { about.value = on ? about.value.replace(t, ' ').replace(/\s{2,}/g, ' ').trim() : (about.value.trim() + ' ' + t).trim(); saveProfile(); }); }));
   const key = h('input', { type: 'password', id: 'klucz', placeholder: a.hasKey ? _('Klucz jest zapisany') : _('Wklej klucz z Google AI Studio'), ariaLabel: _('Klucz Gemini'), autocomplete: 'off' });
   const topic = h('input', { type: 'text', id: 'kanal', value: s.phone.topic, ariaLabel: _('Nazwa kanału') });
   return [
@@ -222,12 +239,12 @@ function settingsPage() {
         h('li', {}, rich('Wróć tutaj i {x}.', { x: h('button', { class: 'link', onclick: () => run(() => call('testPhone'), _('Wysłano. Powiadomienie powinno przyjść w kilka sekund.')) }, _('wyślij próbne powiadomienie')) })),
         h('li', { class: 'quiet' }, _('Nazwa kanału działa jak hasło, więc jej nie udostępniaj. Kod QR otwiera ten sam kanał w przeglądarce telefonu.')))),
       s.phone.on && field(_('Nazwa kanału'), _('Na drugim komputerze wpisz tę samą nazwę. Telefon nie dostanie wtedy tych samych ofert dwa razy.'), [topic, h('button', { onclick: () => /^[\w-]{6,64}$/.test(topic.value.trim()) ? run(() => { delete topic.dataset.w; return call('update', { phone: { topic: topic.value.trim() } }); }, _('Zapisano kanał.')) : say(_('Nazwa może mieć od 6 do 64 znaków: litery bez polskich znaków, cyfry i myślniki.'), true) }, _('Zapisz'))], true)),
-    h('h2', {}, _('Czego szukasz')), h('div', { class: 'ust' },
+    h('h2', { id: 'czego-szukasz' }, _('Czego szukasz')), h('div', { class: 'ust' },
       ...Object.entries(V.categories).map(([k, t]) => field(_(t), null, sw(_(t), s.categories[k], (v) => up({ categories: { [k]: v } })))),
-      field(_('O Tobie'), _('Z tego opisu korzysta tylko Gemini, jeśli je włączysz. Nie wpisuj danych osobowych.'), about, true),
-      field(_('Słowa, które podnoszą ocenę'), _('Oddzielaj przecinkami. Gwiazdka zastępuje końcówkę: „test*” znajdzie też „tester” i „testowanie”.'), boost, true),
-      field(_('Słowa, które odrzucają ofertę'), null, block, true),
-      h('div', { class: 'pole szer' }, h('div', { class: 'ster' }, h('button', { class: 'main', onclick: () => run(() => call('update', { profile: { about: about.value.trim(), boost: split(boost.value), block: split(block.value) } }).then(() => { draft = null; }), _('Zapisano. Oferty ocenione na nowo.')) }, _('Zapisz słowa i opis'))))),
+      field(_('Słowa, które podnoszą ocenę'), _('Kliknij, czym chcesz się zajmować. Każda propozycja dodaje słowa po polsku i po angielsku, bo w tych językach są ogłoszenia. Drugie kliknięcie je usuwa.') + ' ' + _('Oddzielaj przecinkami. Gwiazdka zastępuje końcówkę: „test*” znajdzie też „tester” i „testowanie”.'), [boost, wordTips(boost, 'boost', WORD_TIPS())], true),
+      field(_('Słowa, które odrzucają ofertę'), _('Oferty z tymi słowami Czujka od razu odrzuci.'), [block, wordTips(block, 'block', BLOCK_TIPS())], true),
+      field(_('O Tobie'), _('Z tego opisu korzysta tylko Gemini, jeśli je włączysz. Nie wpisuj danych osobowych.'), [about, aboutTips], true),
+      h('div', { class: 'pole szer' }, h('div', { class: 'ster' }, h('button', { class: 'main', onclick: saveProfile }, _('Zapisz słowa i opis'))))),
     h('h2', {}, _('Twój sprzęt')), h('div', { class: 'ust' }, h('div', { class: 'pole szer' }, h('p', { class: 'op' }, s.gear.set ? _('Oferty, które wymagają czegoś innego, dostają niższą ocenę.') : _('Zaznacz, co masz. Od tej chwili oferty wymagające czegoś innego dostaną niższą ocenę. Na razie Czujka tylko pokazuje wymagany sprzęt.')),
       h('div', { class: 'sprzet' }, Object.entries(V.gearNames).map(([k, t]) => h('label', {}, h('input', { type: 'checkbox', checked: !!s.gear[k], onchange: (e) => up({ gear: { [k]: e.target.checked } }) }), ((x) => (t === 'iPhone' ? x : x[0].toLocaleUpperCase() + x.slice(1)))(_(t))))),
       h('p', { class: 'op' }, _('Czujka rozpoznaje sprzęt z opisu oferty. Jeśli opis o nim nie wspomina, nic nie pokaże.')))),
