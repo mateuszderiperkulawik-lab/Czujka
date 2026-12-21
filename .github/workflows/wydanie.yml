@@ -78,7 +78,7 @@ jobs:
 
   mac:
     needs: testy
-    if: needs.testy.outputs.nowa == 'tak'
+    if: needs.testy.outputs.nowa == 'tak' && !contains(github.event.head_commit.message, '[przedpremiera]')
     runs-on: macos-latest
     timeout-minutes: 40
     steps:
@@ -99,6 +99,58 @@ jobs:
         with: { name: wynik-mac, path: wynik/ }
       - uses: actions/upload-artifact@v7
         with: { name: mac, path: wydanie/, if-no-files-found: error }
+
+  # Gdy GitHub długo nie ma wolnego Maca: paczka dla Maca powstaje na Linuksie (tak jak w pierwszych wersjach)
+  # i trafia do wersji przedpremierowej. Czujka nie traktuje jej jako aktualizacji.
+  # Zwykłym wydaniem staje się dopiero po próbie na prawdziwym Macu, w zadaniu „awans”.
+  przedpremiera:
+    needs: [testy, windows-proba]
+    if: github.ref == 'refs/heads/main' && contains(github.event.head_commit.message, '[przedpremiera]')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: 22 }
+      - run: npm ci
+      - run: cargo install --locked apple-codesign --version 0.29.0
+      - run: SKIP_WIN=1 npm run pakuj
+      - uses: actions/download-artifact@v8
+        with: { name: windows, path: pliki }
+      - uses: actions/download-artifact@v8
+        with: { pattern: wynik-*, path: proby, merge-multiple: true }
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          V: ${{ needs.testy.outputs.wersja }}
+        run: |
+          awk -v v="## $V" '$0==v{f=1;next} /^## /{f=0} f' ZMIANY.md > opis.md
+          { echo; echo 'Wersja przedpremierowa: plik dla Maca czeka na próbę na prawdziwym Macu.'; echo; echo '<!-- wyniki prób'; cat proby/windows.json; echo; echo '-->'; } >> opis.md
+          gh release create "v$V" pliki/Czujka-Windows.exe wydanie/Czujka-Mac.zip --title "Czujka $V" --notes-file opis.md --target "$GITHUB_SHA" --prerelease --latest=false
+
+  # Plik mac-sprawdzony.json podaje wersję i sumę SHA-256 pliku dla Maca, który przeszedł próbę na prawdziwym Macu.
+  # Wersja przedpremierowa staje się zwykłym wydaniem tylko wtedy, gdy ta suma zgadza się z plikiem w wydaniu.
+  awans:
+    needs: testy
+    if: github.ref == 'refs/heads/main' && needs.testy.outputs.nowa == 'nie'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          V: ${{ needs.testy.outputs.wersja }}
+        run: |
+          [ -f mac-sprawdzony.json ] || { echo "Nie ma jeszcze próby na Macu."; exit 0; }
+          [ "$(jq -r .wersja mac-sprawdzony.json)" = "$V" ] || { echo "Plik dotyczy innej wersji."; exit 0; }
+          gh api "repos/$GITHUB_REPOSITORY/releases/tags/v$V" > r.json
+          [ "$(jq -r .prerelease r.json)" = true ] || { echo "Wydanie już jest zwykłe."; exit 0; }
+          D=$(jq -r '.assets[] | select(.name=="Czujka-Mac.zip") | .digest' r.json); S="sha256:$(jq -r .sha256 mac-sprawdzony.json)"
+          [ "$D" = "$S" ] || { echo "::error::Plik dla Maca w wydaniu ($D) to nie ten, który sprawdzono ($S)."; exit 1; }
+          jq -r .body r.json | sed '/^Wersja przedpremierowa/d' | sed '/^-->$/d' > opis.md
+          { echo; echo 'Próba na Macu:'; jq -c .wynik mac-sprawdzony.json; echo '-->'; } >> opis.md
+          gh release edit "v$V" --prerelease=false --latest --notes-file opis.md
 
   zrzuty:
     needs: [testy, windows-proba, mac]
