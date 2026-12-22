@@ -1,0 +1,13 @@
+{
+  "wersja": "0.4.0",
+  "sha256": "5f8dc4e5b890208e4867594f98b7297702bece25aa973aabc3de027f342facb9",
+  "wynik": {
+    "komputer": "MacBook właściciela, Apple silicon",
+    "data": "2026-12-22",
+    "plik": "suma zgodna z wydaniem",
+    "uruchomienie": "działa od doby bez przerwy",
+    "strony": "sprawdzane, znalazła nowe",
+    "ustawienia": "propozycje widoczne, zapis działa",
+    "powiadomienie": "przychodzi po włączeniu w Ustawieniach systemowych"
+  }
+}
